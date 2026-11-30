@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new analytics insight, UI improvement, or compatibility enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What listening insight or workflow gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this working while staying 100% local and privacy-first.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: Local-First Alignment
+      options:
+        - label: This proposal does not require external servers, user accounts, or remote tracking.
+          required: true
