@@ -12,7 +12,6 @@ export interface TrackRowProps {
   item: TrackRankingItem;
   rank?: number;
   showAlbum?: boolean;
-  showObsessionTag?: boolean;
   onInspectTrack: (trackId: string) => void;
   onInspectArtist?: (artistId: string) => void;
   onInspectAlbum?: (albumId: string) => void;
@@ -24,14 +23,13 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   item,
   rank,
   showAlbum = true,
-  showObsessionTag = false,
   onInspectTrack,
   onInspectArtist,
   onInspectAlbum,
   onQuickEdit,
   onQuickIgnore,
 }) => {
-  const { track, artists, album, totalListenedMs, qualifiedPlays, obsessionScore } = item;
+  const { track, artists, album, totalListenedMs, qualifiedPlays } = item;
   const title = getDisplayTrackTitle(track);
   const typeLabel =
     track.contentType !== 'song' && track.contentType !== 'unknown'
@@ -68,14 +66,6 @@ export const TrackRow: React.FC<TrackRowProps> = ({
             {title}
           </button>
           {typeLabel && <span className="ytm-track-row__tag">{typeLabel}</span>}
-          {showObsessionTag && obsessionScore >= 65 && (
-            <span
-              className="ytm-track-row__tag"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent-primary)' }}
-            >
-              Obsession {obsessionScore}
-            </span>
-          )}
         </div>
 
         <div className="ytm-track-row__byline">

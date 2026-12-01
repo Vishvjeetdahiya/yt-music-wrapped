@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ArrowRight, Flame, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, Play, Sparkles } from 'lucide-react';
 import { Clock24Chart } from '../../components/charts/Clock24Chart';
 import { TrendChart } from '../../components/charts/TrendChart';
 import { Artwork } from '../../components/common/Artwork';
@@ -46,8 +46,8 @@ export const OverviewPage: React.FC<{
 
   const visibleEvents = useMemo(() => getVisibleEvents(data, period), [data, period]);
   const trackRankings = useMemo(
-    () => computeTrackRankings(data, visibleEvents, period),
-    [data, visibleEvents, period],
+    () => computeTrackRankings(data, visibleEvents),
+    [data, visibleEvents],
   );
   const artistRankings = useMemo(
     () => computeArtistRankings(data, trackRankings),
@@ -143,7 +143,7 @@ export const OverviewPage: React.FC<{
         }}
       >
         <div
-          className="ytm-panel"
+          className="ytm-panel ytm-animate-enter"
           style={{
             padding: 24,
             display: 'flex',
@@ -223,7 +223,7 @@ export const OverviewPage: React.FC<{
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <button
               type="button"
-              className="ytm-pill-btn ytm-pill-btn--primary"
+              className="ytm-pill-btn ytm-pill-btn--accent"
               onClick={() => onNavigate({ page: 'wrapped' })}
             >
               <Sparkles size={15} />
@@ -232,16 +232,16 @@ export const OverviewPage: React.FC<{
             <button
               type="button"
               className="ytm-pill-btn ytm-pill-btn--secondary"
-              onClick={() => onNavigate({ page: 'trends' })}
+              onClick={() => onNavigate({ page: 'vibe', tab: 'trends' })}
             >
-              <span>Explore Trends</span>
+              <span>Explore Listening Vibe</span>
               <ArrowRight size={14} />
             </button>
           </div>
         </div>
 
         {/* #1 Artist / #1 Track / #1 Album Spotlight Stack */}
-        <div className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="ytm-panel ytm-animate-enter ytm-stagger-1" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="ytm-section-eyebrow" style={{ marginBottom: 2 }}>Top Highlights</div>
 
           {topArtist && (
@@ -365,7 +365,7 @@ export const OverviewPage: React.FC<{
             type="button"
             className="ytm-pill-btn ytm-pill-btn--outline"
             style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-            onClick={() => onNavigate({ page: 'top-tracks' })}
+            onClick={() => onNavigate({ page: 'top-music', tab: 'tracks' })}
           >
             See all
           </button>
@@ -434,7 +434,7 @@ export const OverviewPage: React.FC<{
             type="button"
             className="ytm-pill-btn ytm-pill-btn--outline"
             style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-            onClick={() => onNavigate({ page: 'top-artists' })}
+            onClick={() => onNavigate({ page: 'top-music', tab: 'artists' })}
           >
             See all
           </button>
@@ -480,7 +480,7 @@ export const OverviewPage: React.FC<{
               type="button"
               className="ytm-link-btn"
               style={{ fontSize: 13, color: 'var(--text-secondary)' }}
-              onClick={() => onNavigate({ page: 'trends' })}
+              onClick={() => onNavigate({ page: 'vibe', tab: 'trends' })}
             >
               Details →
             </button>
@@ -500,7 +500,7 @@ export const OverviewPage: React.FC<{
               type="button"
               className="ytm-link-btn"
               style={{ fontSize: 13, color: 'var(--text-secondary)' }}
-              onClick={() => onNavigate({ page: 'time-of-day' })}
+              onClick={() => onNavigate({ page: 'vibe', tab: 'time-of-day' })}
             >
               Full Clock →
             </button>
@@ -520,7 +520,7 @@ export const OverviewPage: React.FC<{
             type="button"
             className="ytm-pill-btn ytm-pill-btn--outline"
             style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-            onClick={() => onNavigate({ page: 'top-albums' })}
+            onClick={() => onNavigate({ page: 'top-music', tab: 'albums' })}
           >
             See all
           </button>
@@ -558,7 +558,7 @@ export const OverviewPage: React.FC<{
             type="button"
             className="ytm-pill-btn ytm-pill-btn--outline"
             style={{ height: 32, padding: '0 14px', fontSize: 12 }}
-            onClick={() => onNavigate({ page: 'history' })}
+            onClick={() => onNavigate({ page: 'top-music', tab: 'history' })}
           >
             Full History
           </button>
@@ -575,23 +575,6 @@ export const OverviewPage: React.FC<{
                 totalListenedMs: event.actualListenedMs,
                 qualifiedPlays: event.isQualifiedPlay ? 1 : 0,
                 totalEvents: 1,
-                skipCount: event.isQualifiedPlay ? 0 : 1,
-                completedCount: event.endedNaturally ? 1 : 0,
-                avgCompletionRatio: event.completionRatio,
-                medianSkipMs: null,
-                obsessionScore: 0,
-                obsessionBreakdown: {
-                  trackId: track.trackId,
-                  score: 0,
-                  repeatComponent: 0,
-                  consecutiveComponent: 0,
-                  densityComponent: 0,
-                  sessionComponent: 0,
-                  qualifiedPlays: 0,
-                  maxConsecutiveStreak: 0,
-                  peak7DayPlays: 0,
-                  maxSessionShare: 0,
-                },
               }}
               onInspectTrack={(id) => onNavigate({ page: 'track-detail', id })}
               onInspectArtist={(id) => onNavigate({ page: 'artist-detail', id })}
@@ -605,54 +588,6 @@ export const OverviewPage: React.FC<{
           )}
         </div>
       </section>
-
-      {/* Quick Spotlight Callout: Obsession & Rabbit Holes */}
-      {topTrack && topTrack.obsessionScore >= 50 && (
-        <section
-          className="ytm-panel"
-          style={{
-            padding: '16px 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 16,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: 'var(--accent-soft)',
-                color: 'var(--accent-primary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Flame size={20} />
-            </span>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>
-                Obsession Alert: {getDisplayTrackTitle(topTrack.track)} scored {topTrack.obsessionScore}/100
-              </div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-                Max consecutive streak: {topTrack.obsessionBreakdown.maxConsecutiveStreak}× •{' '}
-                {topTrack.obsessionBreakdown.peak7DayPlays} plays in peak burst window
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="ytm-pill-btn ytm-pill-btn--secondary"
-            onClick={() => onNavigate({ page: 'obsession' })}
-          >
-            Inspect Obsession Analytics
-          </button>
-        </section>
-      )}
     </div>
   );
 };

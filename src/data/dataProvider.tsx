@@ -14,6 +14,7 @@ import type {
   DuplicateSuggestion,
   ListeningEvent,
   LiveSessionPreview,
+  ResolvedTheme,
   ThemePreference,
   TrackEntity,
   UndoMutationEntry,
@@ -26,7 +27,8 @@ export interface DataProviderContextValue extends DataSnapshot {
   livePreview: LiveSessionPreview;
   suggestions: DuplicateSuggestion[];
   undoLog: UndoMutationEntry[];
-  resolvedTheme: 'dark' | 'light';
+  resolvedTheme: ResolvedTheme;
+  isDarkTheme: boolean;
   toastMessage: { id: string; text: string; undoId?: string } | null;
   dismissToast: () => void;
   setTheme: (theme: ThemePreference) => void;
@@ -82,8 +84,13 @@ export function DataProvider({
     return () => mq.removeEventListener('change', listener);
   }, []);
 
-  const resolvedTheme: 'dark' | 'light' =
-    settings.theme === 'system' ? (systemPrefersDark ? 'dark' : 'light') : settings.theme;
+  const resolvedTheme: ResolvedTheme =
+    settings.theme === 'system'
+      ? systemPrefersDark
+        ? 'glass-dark'
+        : 'glass-light'
+      : settings.theme;
+  const isDarkTheme = resolvedTheme === 'dark' || resolvedTheme === 'glass-dark';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', resolvedTheme);
@@ -452,6 +459,7 @@ export function DataProvider({
       suggestions,
       undoLog,
       resolvedTheme,
+      isDarkTheme,
       toastMessage,
       dismissToast,
       setTheme,
@@ -478,6 +486,7 @@ export function DataProvider({
       suggestions,
       undoLog,
       resolvedTheme,
+      isDarkTheme,
       toastMessage,
       dismissToast,
       setTheme,

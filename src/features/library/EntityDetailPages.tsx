@@ -31,7 +31,7 @@ export const TrackDetailPage: React.FC<{
   const [draftName, setDraftName] = useState('');
 
   const allEvents = useMemo(() => getVisibleEvents(data, 'all'), [data]);
-  const rankings = useMemo(() => computeTrackRankings(data, allEvents, 'all'), [data, allEvents]);
+  const rankings = useMemo(() => computeTrackRankings(data, allEvents), [data, allEvents]);
   const item = rankings.find((r) => r.track.trackId === trackId);
   const fallbackTrack = data.tracks.find((t) => t.trackId === trackId);
 
@@ -39,8 +39,12 @@ export const TrackDetailPage: React.FC<{
     return (
       <div className="ytm-panel" style={{ padding: 24 }}>
         <p>Track not found.</p>
-        <button type="button" className="ytm-pill-btn ytm-pill-btn--secondary" onClick={() => onNavigate({ page: 'top-tracks' })}>
-          Back to Top Tracks
+        <button
+          type="button"
+          className="ytm-pill-btn ytm-pill-btn--secondary"
+          onClick={() => onNavigate({ page: 'top-music', tab: 'tracks' })}
+        >
+          Back to Top Songs
         </button>
       </div>
     );
@@ -50,18 +54,17 @@ export const TrackDetailPage: React.FC<{
   const trackEvents = data.events
     .filter((e) => e.trackId === trackId)
     .sort((a, b) => b.startedAt - a.startedAt);
-  const ob = item?.obsessionBreakdown;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div className="ytm-animate-enter" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <button
         type="button"
         className="ytm-pill-btn ytm-pill-btn--secondary"
         style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', fontSize: 12 }}
-        onClick={() => onNavigate({ page: 'top-tracks' })}
+        onClick={() => onNavigate({ page: 'top-music', tab: 'tracks' })}
       >
         <ArrowLeft size={14} />
-        <span>Top Tracks</span>
+        <span>Top Songs</span>
       </button>
 
       {/* YTM Album / Song Header Hero */}
@@ -105,14 +108,7 @@ export const TrackDetailPage: React.FC<{
           <div className="tabular" style={{ display: 'flex', flexWrap: 'wrap', gap: 18, fontSize: 13, marginBottom: 16 }}>
             <span><strong>{item?.qualifiedPlays ?? 0}</strong> qualified plays</span>
             <span><strong>{formatDurationCompact(item?.totalListenedMs ?? 0)}</strong> real listening</span>
-            <span>
-              <strong>
-                {item?.avgCompletionRatio !== null && item?.avgCompletionRatio !== undefined
-                  ? `${Math.round(item.avgCompletionRatio * 100)}%`
-                  : 'N/A'}
-              </strong>{' '}
-              avg completion
-            </span>
+            <span><strong>{item?.totalEvents ?? trackEvents.length}</strong> recorded captures</span>
             <span>First heard {formatDateShort(fallbackTrack.firstListenedAt)}</span>
           </div>
 
@@ -171,33 +167,18 @@ export const TrackDetailPage: React.FC<{
         </form>
       )}
 
-      {/* Obsession Breakdown + Metadata Integrity */}
+      {/* Track Insights + Metadata Integrity */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
         <div className="ytm-panel" style={{ padding: 20 }}>
-          <div className="ytm-section-eyebrow">Obsession Breakdown</div>
+          <div className="ytm-section-eyebrow">Listening Summary</div>
           <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 700, marginBottom: 12 }}>
-            {ob?.score ?? 0} / 100
+            {formatDurationCompact(item?.totalListenedMs ?? 0)}
           </div>
-          {ob && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
-              {[
-                { label: 'Repeat Frequency (30%)', val: ob.repeatComponent * 100 },
-                { label: `Consecutive Streak (${ob.maxConsecutiveStreak}× max, 30%)`, val: ob.consecutiveComponent * 100 },
-                { label: `Burst Density (${ob.peak7DayPlays} in 7d, 25%)`, val: ob.densityComponent * 100 },
-                { label: `Session Share (${Math.round(ob.maxSessionShare * 100)}%, 15%)`, val: ob.sessionComponent * 100 },
-              ].map((row) => (
-                <div key={row.label}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>{row.label}</span>
-                    <span className="tabular">{Math.round(row.val)}%</span>
-                  </div>
-                  <div style={{ height: 5, borderRadius: 4, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
-                    <div style={{ width: `${row.val}%`, height: '100%', background: 'var(--accent-primary)' }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, color: 'var(--text-secondary)' }}>
+            <div>Qualified plays: <strong style={{ color: 'var(--text-primary)' }}>{item?.qualifiedPlays ?? 0}</strong></div>
+            <div>First discovered: <strong style={{ color: 'var(--text-primary)' }}>{formatDateShort(fallbackTrack.firstListenedAt)}</strong></div>
+            <div>Content format: <strong style={{ color: 'var(--text-primary)' }}>{fallbackTrack.contentType.toUpperCase()}</strong></div>
+          </div>
         </div>
 
         <div className="ytm-panel" style={{ padding: 20 }}>
@@ -252,7 +233,7 @@ export const ArtistDetailPage: React.FC<{
 }> = ({ artistId, onNavigate }) => {
   const data = useData();
   const events = useMemo(() => getVisibleEvents(data, 'all'), [data]);
-  const trackRankings = useMemo(() => computeTrackRankings(data, events, 'all'), [data, events]);
+  const trackRankings = useMemo(() => computeTrackRankings(data, events), [data, events]);
   const artistRankings = useMemo(() => computeArtistRankings(data, trackRankings), [data, trackRankings]);
   const albumRankings = useMemo(() => computeAlbumRankings(data, trackRankings), [data, trackRankings]);
 
@@ -284,7 +265,7 @@ export const ArtistDetailPage: React.FC<{
         type="button"
         className="ytm-pill-btn ytm-pill-btn--secondary"
         style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', fontSize: 12 }}
-        onClick={() => onNavigate({ page: 'top-artists' })}
+        onClick={() => onNavigate({ page: 'top-music', tab: 'artists' })}
       >
         <ArrowLeft size={14} />
         <span>Top Artists</span>
@@ -363,7 +344,7 @@ export const AlbumDetailPage: React.FC<{
 }> = ({ albumId, onNavigate }) => {
   const data = useData();
   const events = useMemo(() => getVisibleEvents(data, 'all'), [data]);
-  const trackRankings = useMemo(() => computeTrackRankings(data, events, 'all'), [data, events]);
+  const trackRankings = useMemo(() => computeTrackRankings(data, events), [data, events]);
   const albumRankings = useMemo(() => computeAlbumRankings(data, trackRankings), [data, trackRankings]);
   const item = albumRankings.find((a) => a.album.albumId === albumId);
   const album = data.albums.find((a) => a.albumId === albumId);
@@ -376,7 +357,7 @@ export const AlbumDetailPage: React.FC<{
         type="button"
         className="ytm-pill-btn ytm-pill-btn--secondary"
         style={{ alignSelf: 'flex-start', height: 32, padding: '0 12px', fontSize: 12 }}
-        onClick={() => onNavigate({ page: 'top-albums' })}
+        onClick={() => onNavigate({ page: 'top-music', tab: 'albums' })}
       >
         <ArrowLeft size={14} />
         <span>Top Albums</span>

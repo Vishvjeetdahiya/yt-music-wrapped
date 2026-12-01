@@ -10,13 +10,27 @@ const STATUS_LABELS: Record<TrackingStatus, string> = {
   idle: 'No Active Tab',
 };
 
+export const EqualizerBars: React.FC<{ color?: string }> = ({ color = 'currentColor' }) => (
+  <span className="ytm-eq" aria-hidden="true" style={{ color }}>
+    <span className="ytm-eq__bar" />
+    <span className="ytm-eq__bar" />
+    <span className="ytm-eq__bar" />
+  </span>
+);
+
 export const StatusBadge: React.FC<{ status: TrackingStatus; compact?: boolean }> = ({
   status,
   compact = false,
 }) => {
   return (
     <span className={`ytm-status-pill ytm-status-pill--${status}`}>
-      <span className="ytm-status-pill__dot" aria-hidden="true" />
+      {status === 'active' ? (
+        <span style={{ color: 'var(--status-active)', display: 'inline-flex', alignItems: 'center' }}>
+          <EqualizerBars />
+        </span>
+      ) : (
+        <span className="ytm-status-pill__dot" aria-hidden="true" />
+      )}
       <span>{compact && status === 'active' ? 'Live' : STATUS_LABELS[status]}</span>
     </span>
   );
@@ -42,7 +56,7 @@ export const ConfirmDialog: React.FC<{
   if (!open) return null;
   return (
     <div className="ytm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <div className="ytm-modal">
+      <div className="ytm-modal ytm-animate-pop">
         <h3 id="confirm-title" style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)', fontSize: 18 }}>
           {title}
         </h3>

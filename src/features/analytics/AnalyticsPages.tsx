@@ -1,20 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar as CalendarIcon, Flame, Radio, Sparkles } from 'lucide-react';
-import { CalendarHeatmap } from '../../components/charts/CalendarHeatmap';
+import { Calendar as CalendarIcon, Radio, Sparkles } from 'lucide-react';
 import { Clock24Chart } from '../../components/charts/Clock24Chart';
 import { EvolutionChart } from '../../components/charts/EvolutionChart';
 import { SessionHistogram, SplitRatioChart } from '../../components/charts/SplitRatioChart';
 import { TrendChart } from '../../components/charts/TrendChart';
 import { Artwork } from '../../components/common/Artwork';
 import { ChipBar } from '../../components/common/ChipBar';
-import { TrackRow } from '../../components/common/TrackRow';
 import {
   computeArtistEvolution,
   computeDiscoveryMetrics,
   computeHourlyDistribution,
   computeSessions,
   computeStreaks,
-  computeTrackRankings,
   getVisibleEvents,
 } from '../../data/analyticsSelectors';
 import { useData } from '../../data/dataProvider';
@@ -159,143 +156,6 @@ export const TrendsPage: React.FC = () => {
           </button>
         )}
       </div>
-    </div>
-  );
-};
-
-export const CalendarPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }> = ({ onNavigate }) => {
-  const data = useData();
-  const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  const allEvents = useMemo(() => getVisibleEvents(data, 'all'), [data]);
-  const streaks = useMemo(() => computeStreaks(allEvents), [allEvents]);
-
-  const yearOptions = Array.from(
-    new Set([currentYear, currentYear - 1, ...allEvents.map((e) => Number(e.localDate.slice(0, 4)))]),
-  )
-    .filter((y) => !Number.isNaN(y))
-    .sort((a, b) => b - a);
-
-  const selectedDayEvents = useMemo(() => {
-    if (!selectedDate) return [];
-    const trackMap = new Map(data.tracks.map((t) => [t.trackId, t]));
-    const artistMap = new Map(data.artists.map((a) => [a.artistId, a]));
-    const albumMap = new Map(data.albums.map((a) => [a.albumId, a]));
-    return allEvents
-      .filter((e) => e.localDate === selectedDate)
-      .sort((a, b) => b.startedAt - a.startedAt)
-      .map((ev) => {
-        const track = trackMap.get(ev.trackId)!;
-        return {
-          event: ev,
-          track,
-          artists: track.artistIds.map((aid) => artistMap.get(aid)!).filter(Boolean),
-          album: track.albumId ? (albumMap.get(track.albumId) ?? null) : null,
-        };
-      });
-  }, [selectedDate, allEvents, data.tracks, data.artists, data.albums]);
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Daily Habits</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Listening Calendar</h1>
-        </div>
-
-        <ChipBar
-          options={yearOptions.map((y) => ({ value: String(y), label: String(y) }))}
-          value={String(year)}
-          onChange={(v) => setYear(Number(v))}
-        />
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-        <div className="ytm-panel" style={{ padding: 16 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Current Streak</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, marginTop: 4 }}>
-            {streaks.currentStreak} days
-          </div>
-        </div>
-        <div className="ytm-panel" style={{ padding: 16 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Longest Streak</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, marginTop: 4 }}>
-            {streaks.longestStreak} days
-          </div>
-        </div>
-        <div className="ytm-panel" style={{ padding: 16 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Active Listening Days</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 26, fontWeight: 700, marginTop: 4 }}>
-            {streaks.activeDaysCount}
-          </div>
-        </div>
-      </div>
-
-      <div className="ytm-panel" style={{ padding: 20 }}>
-        <CalendarHeatmap
-          year={year}
-          dailyMap={streaks.dailyMap}
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-        />
-      </div>
-
-      {selectedDate && (
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <div className="ytm-section-header" style={{ marginBottom: 10 }}>
-            <div>
-              <div className="ytm-section-eyebrow">Day Breakdown</div>
-              <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>{selectedDate}</h3>
-            </div>
-            <button
-              type="button"
-              className="ytm-pill-btn ytm-pill-btn--secondary"
-              style={{ height: 30, fontSize: 12 }}
-              onClick={() => setSelectedDate(null)}
-            >
-              Close
-            </button>
-          </div>
-          {selectedDayEvents.length === 0 ? (
-            <p style={{ color: 'var(--text-secondary)', margin: 0 }}>No listening captures recorded on {selectedDate}.</p>
-          ) : (
-            selectedDayEvents.map(({ event, track, artists, album }) => (
-              <TrackRow
-                key={event.eventId}
-                item={{
-                  track,
-                  artists,
-                  album,
-                  totalListenedMs: event.actualListenedMs,
-                  qualifiedPlays: event.isQualifiedPlay ? 1 : 0,
-                  totalEvents: 1,
-                  skipCount: event.isQualifiedPlay ? 0 : 1,
-                  completedCount: event.endedNaturally ? 1 : 0,
-                  avgCompletionRatio: event.completionRatio,
-                  medianSkipMs: null,
-                  obsessionScore: 0,
-                  obsessionBreakdown: {
-                    trackId: track.trackId,
-                    score: 0,
-                    repeatComponent: 0,
-                    consecutiveComponent: 0,
-                    densityComponent: 0,
-                    sessionComponent: 0,
-                    qualifiedPlays: 0,
-                    maxConsecutiveStreak: 0,
-                    peak7DayPlays: 0,
-                    maxSessionShare: 0,
-                  },
-                }}
-                onInspectTrack={(id) => onNavigate({ page: 'track-detail', id })}
-                onInspectArtist={(id) => onNavigate({ page: 'artist-detail', id })}
-              />
-            ))
-          )}
-        </div>
-      )}
     </div>
   );
 };
@@ -628,184 +488,6 @@ export const DiscoveryPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }
   );
 };
 
-export const SkipObsessionPage: React.FC<{
-  period: TimePeriod;
-  onPeriodChange: (p: TimePeriod) => void;
-  onNavigate: (r: DashboardRoute) => void;
-}> = ({ period, onPeriodChange, onNavigate }) => {
-  const data = useData();
-  const events = useMemo(() => getVisibleEvents(data, period), [data, period]);
-  const rankings = useMemo(() => computeTrackRankings(data, events, period), [data, events, period]);
-
-  const eventsWithDuration = events.filter((e) => e.trackDurationMs && e.trackDurationMs > 0);
-  const avgCompletion =
-    eventsWithDuration.length > 0
-      ? (eventsWithDuration.reduce((acc, e) => acc + (e.completionRatio ?? 0), 0) / eventsWithDuration.length) * 100
-      : 0;
-  const quickSkips = events.filter(
-    (e) => !e.isQualifiedPlay || (e.completionRatio !== null && e.completionRatio < 0.3),
-  ).length;
-  const skipRate = events.length > 0 ? (quickSkips / events.length) * 100 : 0;
-
-  const obsessed = [...rankings]
-    .filter((r) => r.qualifiedPlays >= 3)
-    .sort((a, b) => b.obsessionScore - a.obsessionScore);
-  const fastestSkipped = [...rankings]
-    .filter((r) => r.skipCount >= 2 && r.medianSkipMs !== null)
-    .sort((a, b) => (a.medianSkipMs ?? 999999) - (b.medianSkipMs ?? 999999));
-  const mostCompleted = [...rankings]
-    .filter((r) => r.totalEvents >= 4 && r.avgCompletionRatio !== null)
-    .sort((a, b) => (b.avgCompletionRatio ?? 0) - (a.avgCompletionRatio ?? 0));
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Engagement &amp; Replay Intensity</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>
-            Skip Rate, Completion &amp; Obsession Score
-          </h1>
-        </div>
-      </div>
-
-      <ChipBar
-        options={[
-          { value: 'today', label: 'Today' },
-          { value: 'week', label: 'This Week' },
-          { value: 'month', label: 'This Month' },
-          { value: 'year', label: 'This Year' },
-          { value: 'all', label: 'All-Time' },
-        ]}
-        value={period}
-        onChange={onPeriodChange}
-      />
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Average Completion</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, marginTop: 4 }}>
-            {avgCompletion.toFixed(1)}%
-          </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-            Based on {eventsWithDuration.length}/{events.length} events with duration
-          </div>
-        </div>
-
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Skip Rate</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, marginTop: 4 }}>
-            {skipRate.toFixed(1)}%
-          </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-            {quickSkips} quick skips out of {events.length} captures
-          </div>
-        </div>
-
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Top Obsession Score</div>
-          <div className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, marginTop: 4, color: 'var(--accent-primary)' }}>
-            {obsessed[0] ? `${obsessed[0].obsessionScore}/100` : '—'}
-          </div>
-          <div className="truncate" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-            {obsessed[0] ? getDisplayTrackTitle(obsessed[0].track) : 'Need 3+ qualified plays'}
-          </div>
-        </div>
-      </div>
-
-      {/* Obsession Leaderboard with Transparent 4-Factor Bars */}
-      <section>
-        <div className="ytm-section-header" style={{ marginBottom: 10 }}>
-          <div>
-            <div className="ytm-section-eyebrow">Repeat + Consecutive Streak + Burst + Session Dominance</div>
-            <h2 className="ytm-section-title">Obsession Score Leaderboard</h2>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {obsessed.slice(0, 6).map((item, idx) => (
-            <button
-              key={item.track.trackId}
-              type="button"
-              className="ytm-panel"
-              onClick={() => onNavigate({ page: 'track-detail', id: item.track.trackId })}
-              style={{ padding: 14, textAlign: 'left', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}
-            >
-              <span className="tabular" style={{ fontWeight: 700, width: 20, color: idx === 0 ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
-                {idx + 1}
-              </span>
-              <Artwork src={item.track.artworkUrl} alt={getDisplayTrackTitle(item.track)} size={46} variant="square" />
-              <div style={{ flex: 1, minWidth: 180 }}>
-                <div style={{ fontWeight: 600 }}>{getDisplayTrackTitle(item.track)}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  {item.artists.map(getDisplayArtistName).join(', ')} • Streak {item.obsessionBreakdown.maxConsecutiveStreak}× •{' '}
-                  {item.obsessionBreakdown.peak7DayPlays} plays in burst window
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Flame size={15} color="var(--accent-primary)" />
-                <span className="tabular" style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>
-                  {item.obsessionScore}
-                </span>
-              </div>
-            </button>
-          ))}
-          {obsessed.length === 0 && (
-            <div className="ytm-panel" style={{ padding: 20, fontSize: 13, color: 'var(--text-secondary)' }}>
-              Obsession scores require at least 3 qualified plays on a track within this time window.
-            </div>
-          )}
-        </div>
-      </section>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <h3 style={{ margin: '0 0 12px', fontFamily: 'var(--font-display)', fontSize: 18 }}>Fastest Skipped Tracks</h3>
-          {fastestSkipped.slice(0, 5).map((item) => (
-            <div key={item.track.trackId} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-subtle)', fontSize: 13 }}>
-              <button
-                type="button"
-                className="ytm-link-btn truncate"
-                style={{ maxWidth: '65%' }}
-                onClick={() => onNavigate({ page: 'track-detail', id: item.track.trackId })}
-              >
-                {getDisplayTrackTitle(item.track)}
-              </button>
-              <span className="tabular" style={{ color: 'var(--status-paused)' }}>
-                {formatDurationCompact(item.medianSkipMs ?? 0)} median ({item.skipCount} skips)
-              </span>
-            </div>
-          ))}
-          {fastestSkipped.length === 0 && (
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Need 2+ skips on a track to rank median skip speed.</div>
-          )}
-        </div>
-
-        <div className="ytm-panel" style={{ padding: 18 }}>
-          <h3 style={{ margin: '0 0 12px', fontFamily: 'var(--font-display)', fontSize: 18 }}>Most Consistently Completed</h3>
-          {mostCompleted.slice(0, 5).map((item) => (
-            <div key={item.track.trackId} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-subtle)', fontSize: 13 }}>
-              <button
-                type="button"
-                className="ytm-link-btn truncate"
-                style={{ maxWidth: '68%' }}
-                onClick={() => onNavigate({ page: 'track-detail', id: item.track.trackId })}
-              >
-                {getDisplayTrackTitle(item.track)}
-              </button>
-              <span className="tabular" style={{ color: 'var(--status-active)' }}>
-                {Math.round((item.avgCompletionRatio ?? 0) * 100)}% avg
-              </span>
-            </div>
-          ))}
-          {mostCompleted.length === 0 && (
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Need 4+ events with known duration to calculate completion consistency.</div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 export const EvolutionPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }> = ({ onNavigate }) => {
   const data = useData();
   const events = useMemo(() => getVisibleEvents(data, 'all'), [data]);
@@ -900,6 +582,44 @@ export const EvolutionPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }
             ) : null,
           )}
         </div>
+      </div>
+    </div>
+  );
+};
+
+export const ListeningVibePage: React.FC<{
+  tab: 'trends' | 'time-of-day' | 'sessions' | 'discovery' | 'evolution';
+  period: TimePeriod;
+  onPeriodChange: (p: TimePeriod) => void;
+  onNavigate: (r: DashboardRoute) => void;
+}> = ({ tab, period, onPeriodChange, onNavigate }) => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
+        <div>
+          <div className="ytm-section-eyebrow">Your Rhythm &amp; Habits</div>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Listening Vibe</h1>
+        </div>
+        <ChipBar
+          options={[
+            { value: 'trends', label: 'Trends' },
+            { value: 'time-of-day', label: 'When You Listen' },
+            { value: 'sessions', label: 'Sessions' },
+            { value: 'discovery', label: 'New vs Comfort' },
+            { value: 'evolution', label: 'Artist Waves' },
+          ]}
+          value={tab}
+          onChange={(nextTab) => onNavigate({ page: 'vibe', tab: nextTab })}
+          ariaLabel="Listening Vibe section"
+        />
+      </div>
+
+      <div key={tab} className="ytm-animate-enter">
+        {tab === 'trends' && <TrendsPage />}
+        {tab === 'time-of-day' && <TimeOfDayPage period={period} onPeriodChange={onPeriodChange} />}
+        {tab === 'sessions' && <SessionsPage onNavigate={onNavigate} />}
+        {tab === 'discovery' && <DiscoveryPage onNavigate={onNavigate} />}
+        {tab === 'evolution' && <EvolutionPage onNavigate={onNavigate} />}
       </div>
     </div>
   );

@@ -7,7 +7,6 @@ import type {
   ListeningSession,
   TimePeriod,
   TrackEntity,
-  TrackObsessionBreakdown,
   TrackRankingItem,
   UserSettings,
 } from '../types/domain';
@@ -197,67 +196,21 @@ export function computeSessions(events: ListeningEvent[], gapMinutes: number): L
 export function computeTrackRankings(
   snapshot: DataSnapshot,
   events: ListeningEvent[],
-  period: TimePeriod,
 ): TrackRankingItem[] {
   const tracksById = new Map(snapshot.tracks.map((t) => [t.trackId, t]));
   const artistsById = new Map(snapshot.artists.map((a) => [a.artistId, a]));
   const albumsById = new Map(snapshot.albums.map((a) => [a.albumId, a]));
-  const sortedEvents = [...events].sort((a, b) => a.startedAt - b.startedAt);
-  const sessions = computeSessions(sortedEvents, snapshot.settings.sessionGapMinutes);
 
-  // Max consecutive streak per track
-  const maxStreakByTrack = new Map<string, number>();
-  let prevTrack: string | null = null;
-  let currRun = 0;
-  for (const ev of sortedEvents) {
-    if (!ev.isQualifiedPlay) continue;
-    const tid = resolveCanonicalTrackId(ev.trackId, tracksById);
-    if (tid === prevTrack) {
-      currRun += 1;
-    } else {
-      prevTrack = tid;
-      currRun = 1;
-    }
-    maxStreakByTrack.set(tid, Math.max(maxStreakByTrack.get(tid) ?? 0, currRun));
-  }
-
-  // Max session dominance share per track
-  const maxSessionShareByTrack = new Map<string, number>();
-  const eventById = new Map(sortedEvents.map((e) => [e.eventId, e]));
-  for (const sess of sessions) {
-    if (sess.qualifiedPlayCount < 3) continue;
-    const counts = new Map<string, number>();
-    for (const eid of sess.eventIds) {
-      const ev = eventById.get(eid);
-      if (!ev || !ev.isQualifiedPlay) continue;
-      const tid = resolveCanonicalTrackId(ev.trackId, tracksById);
-      counts.set(tid, (counts.get(tid) ?? 0) + 1);
-    }
-    for (const [tid, cnt] of counts.entries()) {
-      maxSessionShareByTrack.set(
-        tid,
-        Math.max(maxSessionShareByTrack.get(tid) ?? 0, cnt / sess.qualifiedPlayCount),
-      );
-    }
-  }
-
-  // Aggregate per canonical track
   const map = new Map<
     string,
     {
       totalMs: number;
       qPlays: number;
       totalEvents: number;
-      skipCount: number;
-      completedCount: number;
-      compSum: number;
-      compSamples: number;
-      skipDurations: number[];
-      qualifiedTimestamps: number[];
     }
   >();
 
-  for (const ev of sortedEvents) {
+  for (const ev of events) {
     const tid = resolveCanonicalTrackId(ev.trackId, tracksById);
     let rec = map.get(tid);
     if (!rec) {
@@ -265,12 +218,6 @@ export function computeTrackRankings(
         totalMs: 0,
         qPlays: 0,
         totalEvents: 0,
-        skipCount: 0,
-        completedCount: 0,
-        compSum: 0,
-        compSamples: 0,
-        skipDurations: [],
-        qualifiedTimestamps: [],
       };
       map.set(tid, rec);
     }
@@ -280,81 +227,14 @@ export function computeTrackRankings(
     }
     if (ev.isQualifiedPlay) {
       rec.qPlays += 1;
-      rec.qualifiedTimestamps.push(ev.startedAt);
-    }
-    const isQuickSkip = !ev.isQualifiedPlay || (ev.completionRatio !== null && ev.completionRatio < 0.3);
-    if (isQuickSkip) {
-      rec.skipCount += 1;
-      rec.skipDurations.push(ev.actualListenedMs);
-    }
-    if (ev.endedNaturally || (ev.completionRatio !== null && ev.completionRatio >= 0.8)) {
-      rec.completedCount += 1;
-    }
-    if (ev.completionRatio !== null) {
-      rec.compSum += ev.completionRatio;
-      rec.compSamples += 1;
     }
   }
 
-  let maxQPlays = 1;
-  for (const rec of map.values()) {
-    if (rec.qPlays > maxQPlays) maxQPlays = rec.qPlays;
-  }
-
-  const burstWindowMs = period === 'today' || period === 'week' ? 86_400_000 : 7 * 86_400_000;
   const results: TrackRankingItem[] = [];
 
   for (const [tid, rec] of map.entries()) {
     const track = tracksById.get(tid);
     if (!track) continue;
-
-    // Sliding window peak plays
-    let peakPlays = 0;
-    let left = 0;
-    for (let right = 0; right < rec.qualifiedTimestamps.length; right += 1) {
-      const rightTs = rec.qualifiedTimestamps[right] ?? 0;
-      while (rightTs - (rec.qualifiedTimestamps[left] ?? 0) > burstWindowMs) {
-        left += 1;
-      }
-      peakPlays = Math.max(peakPlays, right - left + 1);
-    }
-
-    const maxConsec = maxStreakByTrack.get(tid) ?? (rec.qPlays > 0 ? 1 : 0);
-    const maxSessShare = maxSessionShareByTrack.get(tid) ?? 0;
-
-    let obsessionScore = 0;
-    let cRepeat = 0;
-    let cConsec = 0;
-    let cDensity = 0;
-    let cSession = 0;
-    if (rec.qPlays >= 3) {
-      cRepeat = Math.log(1 + rec.qPlays) / Math.log(1 + maxQPlays);
-      cConsec = Math.min(1, Math.log(Math.max(1, maxConsec)) / Math.log(10));
-      cDensity = Math.min(1, (peakPlays / rec.qPlays) * Math.min(1, peakPlays / 8));
-      cSession = Math.min(1, maxSessShare);
-      obsessionScore = Math.round(
-        100 * (0.3 * cRepeat + 0.3 * cConsec + 0.25 * cDensity + 0.15 * cSession),
-      );
-    }
-
-    const breakdown: TrackObsessionBreakdown = {
-      trackId: tid,
-      score: obsessionScore,
-      repeatComponent: cRepeat,
-      consecutiveComponent: cConsec,
-      densityComponent: cDensity,
-      sessionComponent: cSession,
-      qualifiedPlays: rec.qPlays,
-      maxConsecutiveStreak: maxConsec,
-      peak7DayPlays: peakPlays,
-      maxSessionShare: maxSessShare,
-    };
-
-    let medianSkipMs: number | null = null;
-    if (rec.skipDurations.length > 0) {
-      const sortedSkips = [...rec.skipDurations].sort((a, b) => a - b);
-      medianSkipMs = sortedSkips[Math.floor(sortedSkips.length / 2)] ?? null;
-    }
 
     const artists = track.artistIds
       .map((aid) => artistsById.get(resolveCanonicalArtistId(aid, artistsById)))
@@ -368,12 +248,6 @@ export function computeTrackRankings(
       totalListenedMs: rec.totalMs,
       qualifiedPlays: rec.qPlays,
       totalEvents: rec.totalEvents,
-      skipCount: rec.skipCount,
-      completedCount: rec.completedCount,
-      avgCompletionRatio: rec.compSamples > 0 ? rec.compSum / rec.compSamples : null,
-      medianSkipMs,
-      obsessionScore,
-      obsessionBreakdown: breakdown,
     });
   }
 

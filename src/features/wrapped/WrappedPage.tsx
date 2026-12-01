@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Pause, Play, Receipt, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Download, Pause, Play, Receipt, Sparkles } from 'lucide-react';
 import { Clock24Chart } from '../../components/charts/Clock24Chart';
 import { Artwork } from '../../components/common/Artwork';
 import { ChipBar } from '../../components/common/ChipBar';
+import { EqualizerBars } from '../../components/common/StatusBadge';
 import { TrackRow } from '../../components/common/TrackRow';
 import {
   computeArtistRankings,
@@ -52,7 +53,7 @@ export const WrappedPage: React.FC<{
 
   const range = getPeriodRange(period, data.settings.weekStart);
   const events = useMemo(() => getVisibleEvents(data, period), [data, period]);
-  const topTracks = useMemo(() => computeTrackRankings(data, events, period), [data, events, period]);
+  const topTracks = useMemo(() => computeTrackRankings(data, events), [data, events]);
   const topArtists = useMemo(() => computeArtistRankings(data, topTracks), [data, topTracks]);
   const hourly = useMemo(() => computeHourlyDistribution(events), [events]);
   const discovery = useMemo(() => computeDiscoveryMetrics(data, events), [data, events]);
@@ -157,7 +158,7 @@ export const WrappedPage: React.FC<{
             setSlide(0);
           }}
         />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button
             type="button"
             className="ytm-pill-btn ytm-pill-btn--secondary"
@@ -169,12 +170,21 @@ export const WrappedPage: React.FC<{
           </button>
           <button
             type="button"
-            className="ytm-pill-btn ytm-pill-btn--primary"
+            className="ytm-pill-btn ytm-pill-btn--accent"
             style={{ height: 32, padding: '0 14px', fontSize: 12 }}
             onClick={() => setSlide(6)}
           >
             <Receipt size={13} />
             <span>Share Card Studio</span>
+          </button>
+          <button
+            type="button"
+            className="ytm-pill-btn ytm-pill-btn--outline"
+            style={{ height: 32, padding: '0 12px', fontSize: 12 }}
+            onClick={() => onNavigate({ page: 'overview' })}
+          >
+            <span>Explore Overview</span>
+            <ArrowRight size={13} />
           </button>
         </div>
       </div>
@@ -186,10 +196,10 @@ export const WrappedPage: React.FC<{
           position: 'relative',
           minHeight: 560,
           padding: '24px 28px 28px',
-          background:
-            data.resolvedTheme === 'dark'
-              ? `radial-gradient(circle at 50% 0%, ${palA}2e 0%, ${palB}14 44%, var(--bg-surface) 88%)`
-              : `radial-gradient(circle at 50% 0%, ${palA}1a 0%, var(--bg-surface) 75%)`,
+          overflow: 'hidden',
+          background: data.isDarkTheme
+            ? `radial-gradient(circle at 20% 10%, ${palA}38 0%, transparent 48%), radial-gradient(circle at 82% 85%, ${palB}26 0%, var(--bg-surface) 78%)`
+            : `radial-gradient(circle at 20% 10%, ${palA}1f 0%, transparent 48%), radial-gradient(circle at 85% 85%, ${palB}14 0%, var(--bg-surface) 78%)`,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -217,61 +227,87 @@ export const WrappedPage: React.FC<{
             ))}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Sparkles size={14} color="var(--accent-primary)" />
-              <span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <Sparkles size={14} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+              <EqualizerBars />
+              <span className="truncate">
                 YT Music Wrapped • <strong>{range.label}</strong> ({range.dateRangeLabel})
               </span>
             </span>
-            <span className="tabular">
+            <span className="tabular" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
               Slide {slide + 1} / {SLIDE_COUNT}
             </span>
           </div>
         </div>
 
-        {/* Slide Content */}
-        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {/* Slide Content (re-keys on slide/period change for kinetic entrance) */}
+        <div
+          key={`${period}-${slide}`}
+          className="ytm-animate-enter"
+          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
           {slide === 0 && (
-            <div style={{ textAlign: 'center', maxWidth: 640 }}>
+            <div style={{ textAlign: 'center', maxWidth: 660 }}>
               <div className="ytm-section-eyebrow">Your Soundtrack in Numbers</div>
               <div
-                className="tabular"
+                className="tabular ytm-animate-pop"
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(44px, 7vw, 72px)',
+                  fontSize: 'clamp(44px, 7vw, 76px)',
                   fontWeight: 700,
                   letterSpacing: '-0.03em',
                   lineHeight: 1.02,
-                  margin: '12px 0',
+                  margin: '14px 0',
+                  background: `linear-gradient(135deg, var(--text-primary) 25%, ${palA} 100%)`,
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
                 }}
               >
                 {formatHoursMinutesLong(totalMs)}
               </div>
-              <p style={{ fontSize: 16, color: 'var(--text-secondary)', margin: '0 0 24px' }}>
-                Across <strong style={{ color: 'var(--text-primary)' }}>{formatNumber(qualifiedPlays)}</strong> qualified plays,{' '}
+              <p className="ytm-animate-enter ytm-stagger-1" style={{ fontSize: 16, color: 'var(--text-secondary)', margin: '0 0 24px' }}>
+                Across <strong style={{ color: 'var(--text-primary)' }}>{formatNumber(qualifiedPlays)}</strong> songs played,{' '}
                 <strong style={{ color: 'var(--text-primary)' }}>{topTracks.length}</strong> unique tracks, and{' '}
-                <strong style={{ color: 'var(--text-primary)' }}>{streaks.activeDaysCount}</strong> active listening days.
+                <strong style={{ color: 'var(--text-primary)' }}>{streaks.activeDaysCount}</strong> days with music.
               </p>
+              <div className="ytm-animate-enter ytm-stagger-2" style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="ytm-pill-btn ytm-pill-btn--accent"
+                  onClick={() => setSlide(1)}
+                >
+                  <Sparkles size={14} />
+                  <span>Unwrap Your Top Track</span>
+                  <ChevronRight size={15} />
+                </button>
+              </div>
             </div>
           )}
 
           {slide === 1 && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 16, maxWidth: 520 }}>
-              <div className="ytm-section-eyebrow">Your #1 Track</div>
+              <div className="ytm-section-eyebrow">Your #1 Song on Repeat</div>
               {topTrack ? (
                 <>
-                  <Artwork src={topTrack.track.artworkUrl} alt={getDisplayTrackTitle(topTrack.track)} size={220} variant="card" />
-                  <h2 style={{ margin: '8px 0 0', fontFamily: 'var(--font-display)', fontSize: 32 }}>
+                  <div
+                    className="ytm-animate-pop"
+                    style={{
+                      borderRadius: 14,
+                      boxShadow: `0 18px 46px ${palA}52`,
+                    }}
+                  >
+                    <Artwork src={topTrack.track.artworkUrl} alt={getDisplayTrackTitle(topTrack.track)} size={220} variant="card" />
+                  </div>
+                  <h2 className="ytm-animate-enter ytm-stagger-1" style={{ margin: '8px 0 0', fontFamily: 'var(--font-display)', fontSize: 32 }}>
                     {getDisplayTrackTitle(topTrack.track)}
                   </h2>
-                  <div style={{ fontSize: 16, color: 'var(--text-secondary)' }}>
+                  <div className="ytm-animate-enter ytm-stagger-2" style={{ fontSize: 16, color: 'var(--text-secondary)' }}>
                     {topTrack.artists.map(getDisplayArtistName).join(', ')}
                   </div>
-                  <div className="tabular" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
+                  <div className="tabular ytm-animate-enter ytm-stagger-3" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 }}>
                     <span className="ytm-chip ytm-chip--active">{topTrack.qualifiedPlays} {topTrack.qualifiedPlays === 1 ? 'play' : 'plays'}</span>
-                    <span className="ytm-chip">{formatDurationCompact(topTrack.totalListenedMs)}</span>
-                    <span className="ytm-chip">Obsession {topTrack.obsessionScore}/100</span>
+                    <span className="ytm-chip">{formatDurationCompact(topTrack.totalListenedMs)} listened</span>
                   </div>
                 </>
               ) : (
@@ -284,9 +320,9 @@ export const WrappedPage: React.FC<{
             <div style={{ width: '100%', maxWidth: 680 }}>
               <div className="ytm-section-eyebrow" style={{ textAlign: 'center' }}>Top 5 Songs</div>
               <h2 style={{ textAlign: 'center', margin: '4px 0 18px', fontFamily: 'var(--font-display)', fontSize: 28 }}>
-                The tracks you kept coming back to
+                The songs that defined your {range.label.toLowerCase()}
               </h2>
-              <div className="ytm-panel" style={{ padding: 6 }}>
+              <div className="ytm-panel ytm-animate-pop" style={{ padding: 6 }}>
                 {topTracks.slice(0, 5).map((item, idx) => (
                   <TrackRow
                     key={item.track.trackId}
@@ -487,7 +523,7 @@ export const WrappedPage: React.FC<{
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <button type="button" className="ytm-pill-btn ytm-pill-btn--primary" onClick={handleDownloadPng}>
+                  <button type="button" className="ytm-pill-btn ytm-pill-btn--accent" onClick={handleDownloadPng}>
                     <Download size={15} />
                     <span>Download PNG ({cardType === 'wrapped' && aspect === 'feed' ? '1080×1350' : '1080×1920'})</span>
                   </button>

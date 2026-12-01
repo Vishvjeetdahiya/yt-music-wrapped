@@ -1,15 +1,32 @@
 import React, { useState } from 'react';
-import { Download, Heart, MoreHorizontal, Pause, Play, RotateCcw, ShieldCheck, SkipBack, SkipForward, ThumbsDown, ThumbsUp, Upload } from 'lucide-react';
+import {
+  Check,
+  Download,
+  Heart,
+  MoreHorizontal,
+  Palette,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  SkipBack,
+  SkipForward,
+  Sparkles,
+  ThumbsDown,
+  ThumbsUp,
+  Upload,
+} from 'lucide-react';
 import { Artwork } from '../../components/common/Artwork';
 import { ChipBar } from '../../components/common/ChipBar';
-import { ConfirmDialog } from '../../components/common/StatusBadge';
+import { ConfirmDialog, EqualizerBars } from '../../components/common/StatusBadge';
+import { THEME_OPTIONS } from '../../components/layout/AppShell';
 import { computeTrackRankings, getVisibleEvents } from '../../data/analyticsSelectors';
 import { useData } from '../../data/dataProvider';
-import { PopupView } from '../popup/PopupView';
-import type { BadgeDisplayMode, DashboardRoute, ThemePreference } from '../../types/domain';
+import type { BadgeDisplayMode, BadgePlacement, DashboardRoute } from '../../types/domain';
 import { formatDurationCompact, getDisplayArtistName, getDisplayTrackTitle } from '../../utils/format';
+import { PopupView } from '../popup/PopupView';
 
-export const BackupPage: React.FC = () => {
+export const BackupPage: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const data = useData();
   const [importPreview, setImportPreview] = useState<{
     fileName: string;
@@ -68,12 +85,14 @@ export const BackupPage: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Data Ownership &amp; Portability</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Backup &amp; Storage</h1>
+      {!embedded && (
+        <div className="ytm-section-header" style={{ marginBottom: 0 }}>
+          <div>
+            <div className="ytm-section-eyebrow">Data Ownership &amp; Portability</div>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Backup &amp; Storage</h1>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Storage Usage & Privacy Posture */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
@@ -126,7 +145,7 @@ export const BackupPage: React.FC = () => {
         <div className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Validate Restore File (Dry-Run)</h3>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-            Inspect a `yt-music-wrapped-backup` JSON file to verify structure before importing. Full idempotent DB write connects in Phase 3.
+            Inspect a <code style={{ fontFamily: 'var(--font-mono)' }}>yt-music-wrapped-backup</code> JSON file before importing.
           </p>
           <label className="ytm-pill-btn ytm-pill-btn--secondary" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
             <Upload size={15} />
@@ -187,62 +206,322 @@ export const BackupPage: React.FC = () => {
 };
 
 export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }> = ({ onNavigate }) => {
-  const { settings, updateSettings, setTheme } = useData();
+  const data = useData();
+  const { settings, updateSettings, setTheme } = data;
+
+  const events = getVisibleEvents(data, 'all');
+  const rankings = computeTrackRankings(data, events);
+  const active = rankings.find((r) => r.track.trackId === data.livePreview.activeTrackId) ?? rankings[0];
+
+  const badgeText = !settings.badgeEnabled
+    ? null
+    : settings.badgeDisplayMode === 'hidden'
+      ? null
+      : settings.badgeDisplayMode === 'compact'
+        ? `${active?.qualifiedPlays ?? 0}×`
+        : settings.badgeDisplayMode === 'time_only'
+          ? `${formatDurationCompact(active?.totalListenedMs ?? 0)}`
+          : `Played ${active?.qualifiedPlays ?? 0}× • ${formatDurationCompact(active?.totalListenedMs ?? 0)}`;
+
+  const renderInlineBadge = () =>
+    badgeText ? (
+      <button
+        type="button"
+        onClick={() => active && onNavigate({ page: 'track-detail', id: active.track.trackId })}
+        title={
+          settings.badgeShowFirstListen
+            ? 'Open track details • First heard earlier this year'
+            : 'Open track details in Dashboard'
+        }
+        className="tabular ytm-animate-pop"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '3px 10px',
+          borderRadius: 9999,
+          background: 'rgba(255, 255, 255, 0.12)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          color: '#ffffff',
+          fontSize: 11,
+          fontWeight: 600,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <EqualizerBars />
+        <span>{badgeText}</span>
+      </button>
+    ) : null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <div className="ytm-animate-enter" style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
-          <div className="ytm-section-eyebrow">Preferences &amp; Privacy</div>
+          <div className="ytm-section-eyebrow">Customize Everything</div>
           <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Settings</h1>
         </div>
-        <button
-          type="button"
-          className="ytm-pill-btn ytm-pill-btn--secondary"
-          onClick={() => onNavigate({ page: 'badge-preview' })}
-        >
-          Inspect Popup &amp; YTM Player Badge
-        </button>
       </div>
 
-      {/* Appearance */}
+      {/* Appearance & Glassmorphism Theme Picker */}
       <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Appearance</h2>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Palette size={18} color="var(--accent-primary)" />
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Appearance &amp; Theme</h2>
+        </div>
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+          Pick between frosted glassmorphism with ambient music aura or crisp classic YouTube Music surfaces.
+        </p>
+
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+            gap: 10,
+          }}
+        >
+          {THEME_OPTIONS.map((opt) => {
+            const selected = settings.theme === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setTheme(opt.value)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '11px 12px',
+                  borderRadius: 12,
+                  border: selected ? '1.5px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
+                  background: selected ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                  textAlign: 'left',
+                  transition: 'border-color var(--ease-ytm), transform var(--ease-ytm), background-color var(--ease-ytm)',
+                }}
+              >
+                <span
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    background: opt.swatch,
+                    border: '1px solid var(--border-strong)',
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{opt.label}</div>
+                  <div className="truncate" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                    {opt.desc}
+                  </div>
+                </div>
+                {selected && <Check size={15} color="var(--accent-primary)" />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* In-Player Badge Toggle & Setup Menu (inside Settings) */}
+      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 16,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
-            <div style={{ fontWeight: 500 }}>Color Theme</div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-              YouTube Music native obsidian dark, crisp light, or follow OS setting
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Sparkles size={17} color="var(--accent-primary)" />
+              <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>
+                YouTube Music In-Player Badge
+              </h2>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3 }}>
+              Show your live play count and listen time right inside the <code style={{ fontFamily: 'var(--font-mono)' }}>music.youtube.com</code> player bar.
             </div>
           </div>
-          <ChipBar
-            options={[
-              { value: 'dark' as ThemePreference, label: 'Dark' },
-              { value: 'light' as ThemePreference, label: 'Light' },
-              { value: 'system' as ThemePreference, label: 'System' },
-            ]}
-            value={settings.theme}
-            onChange={setTheme}
-          />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: settings.badgeEnabled ? 'var(--status-active)' : 'var(--text-muted)',
+              }}
+            >
+              {settings.badgeEnabled ? 'Enabled' : 'Disabled'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.badgeEnabled}
+              aria-label="Enable In-Player Badge"
+              className={`ytm-switch ${settings.badgeEnabled ? 'ytm-switch--on' : ''}`}
+              onClick={() => updateSettings({ badgeEnabled: !settings.badgeEnabled })}
+            >
+              <span className="ytm-switch__thumb" />
+            </button>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <div style={{ fontWeight: 500 }}>YouTube Music Player Bar Badge</div>
-            <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-              Display subtle track play stats directly inside music.youtube.com
+        {/* Badge Setup Options */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+            padding: 14,
+            borderRadius: 12,
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border-subtle)',
+            opacity: settings.badgeEnabled ? 1 : 0.52,
+            pointerEvents: settings.badgeEnabled ? 'auto' : 'none',
+            transition: 'opacity var(--ease-ytm)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: 13 }}>Badge Format</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                Choose how much detail appears beside the playing song
+              </div>
+            </div>
+            <ChipBar
+              options={[
+                { value: 'always' as BadgeDisplayMode, label: 'Standard (42× • 2h 54m)' },
+                { value: 'compact' as BadgeDisplayMode, label: 'Compact (42×)' },
+                { value: 'time_only' as BadgeDisplayMode, label: 'Time Only (2h 54m)' },
+                { value: 'hidden' as BadgeDisplayMode, label: 'Hidden' },
+              ]}
+              value={settings.badgeDisplayMode}
+              onChange={(m) => updateSettings({ badgeDisplayMode: m })}
+              ariaLabel="In-Player Badge Format"
+            />
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: 13 }}>Player Bar Placement</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                Pin beside the song title or tuck neatly near the right controls
+              </div>
+            </div>
+            <ChipBar
+              options={[
+                { value: 'middle_title' as BadgePlacement, label: 'Next to Song Title' },
+                { value: 'right_controls' as BadgePlacement, label: 'Right Controls' },
+              ]}
+              value={settings.badgePlacement}
+              onChange={(p) => updateSettings({ badgePlacement: p })}
+              ariaLabel="In-Player Badge Placement"
+            />
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div>
+              <div style={{ fontWeight: 500, fontSize: 13 }}>Highlight First-Listen Date on Hover</div>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                Shows when you first discovered this song in the badge tooltip
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.badgeShowFirstListen}
+              aria-label="Show first-listen tooltip"
+              className={`ytm-switch ${settings.badgeShowFirstListen ? 'ytm-switch--on' : ''}`}
+              onClick={() => updateSettings({ badgeShowFirstListen: !settings.badgeShowFirstListen })}
+            >
+              <span className="ytm-switch__thumb" />
+            </button>
+          </div>
+        </div>
+
+        {/* Live Simulated YTM Player Bar Preview */}
+        <div>
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 8 }}>
+            Live YouTube Music Player Preview
+          </div>
+          <div
+            style={{
+              background: '#1c1c24',
+              color: '#ffffff',
+              borderRadius: 12,
+              border: '1px solid rgba(255,255,255,0.12)',
+              overflow: 'hidden',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+            }}
+          >
+            <div style={{ height: 2.5, background: 'rgba(255,255,255,0.14)' }}>
+              <div style={{ height: '100%', width: '42%', background: 'linear-gradient(90deg, #ff1e4d, #a78bfa)' }} />
+            </div>
+            <div
+              style={{
+                minHeight: 70,
+                padding: '8px 18px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 16,
+                flexWrap: 'wrap',
+              }}
+            >
+              {/* Left transport controls */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, color: '#ffffff' }}>
+                <SkipBack size={18} />
+                <span
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: '50%',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: 'rgba(255,255,255,0.12)',
+                  }}
+                >
+                  {settings.trackingPaused ? <Play size={17} /> : <Pause size={17} />}
+                </span>
+                <SkipForward size={18} />
+                <span className="tabular" style={{ fontSize: 12, color: '#b4b8c5' }}>2:14 / 7:47</span>
+              </div>
+
+              {/* Middle song row + optional badge */}
+              {active && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1, justifyContent: 'center' }}>
+                  <Artwork src={active.track.artworkUrl} alt={getDisplayTrackTitle(active.track)} size={40} variant="square" />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: 500, fontSize: 14 }}>{getDisplayTrackTitle(active.track)}</span>
+                      {settings.badgePlacement === 'middle_title' && renderInlineBadge()}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#b4b8c5' }}>
+                      {active.artists.map(getDisplayArtistName).join(', ')} • {active.album?.normalizedTitle ?? ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 10, color: '#b4b8c5' }}>
+                    <ThumbsDown size={15} />
+                    <ThumbsUp size={15} />
+                    <MoreHorizontal size={15} />
+                  </div>
+                </div>
+              )}
+
+              {/* Right controls + optional badge slot */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#b4b8c5', fontSize: 12 }}>
+                {settings.badgePlacement === 'right_controls' && renderInlineBadge()}
+                {!settings.badgeEnabled && (
+                  <span style={{ fontSize: 11, color: '#82889b', fontStyle: 'italic' }}>Badge hidden</span>
+                )}
+                <Heart size={15} />
+              </div>
             </div>
           </div>
-          <ChipBar
-            options={[
-              { value: 'always' as BadgeDisplayMode, label: 'Always' },
-              { value: 'known_only' as BadgeDisplayMode, label: 'Played Only' },
-              { value: 'compact' as BadgeDisplayMode, label: 'Compact (34×)' },
-              { value: 'hidden' as BadgeDisplayMode, label: 'Hidden' },
-            ]}
-            value={settings.badgeDisplayMode}
-            onChange={(m) => updateSettings({ badgeDisplayMode: m })}
-          />
         </div>
       </section>
 
@@ -259,7 +538,7 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
           {
             key: 'includePartialTimeInTotals' as const,
             title: 'Include partial listens (3s–29s) in total listening time',
-            desc: 'Unqualified skips never increment play counts, but still reflect real time listened.',
+            desc: 'Unqualified listens never increment play counts, but still count toward listen duration.',
           },
           {
             key: 'stripTopicAndNoise' as const,
@@ -336,6 +615,30 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
         </div>
       </section>
 
+      {/* Toolbar Popup Preview */}
+      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div>
+          <div className="ytm-section-eyebrow">Extension Popup</div>
+          <h2 style={{ margin: '2px 0 4px', fontFamily: 'var(--font-display)', fontSize: 18 }}>
+            Browser Toolbar Popup Preview
+          </h2>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+            Interactive preview of what appears when you click the YT Music Wrapped toolbar icon.
+          </p>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: 4 }}>
+          <PopupView
+            onOpenDashboard={(hash) => {
+              if (hash?.includes('overview')) onNavigate({ page: 'overview' });
+              else if (hash?.includes('track/')) {
+                const tid = decodeURIComponent(hash.split('track/')[1] ?? '');
+                if (tid) onNavigate({ page: 'track-detail', id: tid });
+              } else onNavigate({ page: 'wrapped' });
+            }}
+          />
+        </div>
+      </section>
+
       {/* Privacy Commitment */}
       <section className="ytm-panel" style={{ padding: 20 }}>
         <div className="ytm-section-eyebrow">Privacy Architecture</div>
@@ -343,147 +646,6 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
           YT Music Wrapped uses zero user accounts, zero cloud databases, zero analytics beacons, and requests only minimal extension permissions scoped to{' '}
           <code style={{ fontFamily: 'var(--font-mono)' }}>https://music.youtube.com/*</code>.
         </p>
-      </section>
-    </div>
-  );
-};
-
-export const BadgeAndPopupPreviewPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }> = ({ onNavigate }) => {
-  const data = useData();
-  const events = getVisibleEvents(data, 'all');
-  const rankings = computeTrackRankings(data, events, 'all');
-  const active = rankings.find((r) => r.track.trackId === data.livePreview.activeTrackId) ?? rankings[0];
-
-  const badgeText =
-    data.settings.badgeDisplayMode === 'hidden'
-      ? null
-      : data.settings.badgeDisplayMode === 'compact'
-        ? `${active?.qualifiedPlays ?? 0}×`
-        : `Played ${active?.qualifiedPlays ?? 0}× • ${formatDurationCompact(active?.totalListenedMs ?? 0)}`;
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Extension Surfaces Preview</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>
-            Popup &amp; YouTube Music Player Badge
-          </h1>
-        </div>
-      </div>
-
-      {/* Simulated YouTube Music Player Bar with Inline Badge */}
-      <section>
-        <h2 className="ytm-section-title" style={{ marginBottom: 10 }}>
-          In-Player Badge Simulation
-        </h2>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          <ChipBar
-            options={[
-              { value: 'always' as BadgeDisplayMode, label: 'Standard Pill' },
-              { value: 'compact' as BadgeDisplayMode, label: 'Compact (34×)' },
-              { value: 'hidden' as BadgeDisplayMode, label: 'Hidden' },
-            ]}
-            value={data.settings.badgeDisplayMode === 'known_only' ? 'always' : data.settings.badgeDisplayMode}
-            onChange={(m) => data.updateSettings({ badgeDisplayMode: m })}
-          />
-        </div>
-
-        {/* Simulated YTM dark player bar */}
-        <div
-          style={{
-            background: '#212121',
-            color: '#ffffff',
-            borderRadius: 10,
-            border: '1px solid rgba(255,255,255,0.1)',
-            overflow: 'hidden',
-          }}
-        >
-          <div style={{ height: 2, background: 'rgba(255,255,255,0.14)' }}>
-            <div style={{ height: '100%', width: '42%', background: '#FF0033' }} />
-          </div>
-          <div
-            style={{
-              minHeight: 72,
-              padding: '8px 18px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 16,
-              flexWrap: 'wrap',
-            }}
-          >
-            {/* Left controls */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, color: '#ffffff' }}>
-              <SkipBack size={18} />
-              <span style={{ width: 34, height: 34, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.1)' }}>
-                {data.settings.trackingPaused ? <Play size={17} /> : <Pause size={17} />}
-              </span>
-              <SkipForward size={18} />
-              <span className="tabular" style={{ fontSize: 12, color: '#aaaaaa' }}>2:14 / 7:47</span>
-            </div>
-
-            {/* Middle controls with Shadow-DOM Badge */}
-            {active && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1, justifyContent: 'center' }}>
-                <Artwork src={active.track.artworkUrl} alt={getDisplayTrackTitle(active.track)} size={40} variant="square" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 500, fontSize: 14 }}>{getDisplayTrackTitle(active.track)}</span>
-                    {badgeText && (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate({ page: 'track-detail', id: active.track.trackId })}
-                        title="Open track details in Dashboard"
-                        className="tabular"
-                        style={{
-                          padding: '2px 9px',
-                          borderRadius: 9999,
-                          background: 'rgba(255, 255, 255, 0.08)',
-                          border: '1px solid rgba(255, 255, 255, 0.14)',
-                          color: '#ffffff',
-                          fontSize: 11,
-                          fontWeight: 500,
-                        }}
-                      >
-                        {badgeText}
-                      </button>
-                    )}
-                  </div>
-                  <div style={{ fontSize: 12, color: '#aaaaaa' }}>
-                    {active.artists.map(getDisplayArtistName).join(', ')} • {active.album?.normalizedTitle ?? ''}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 10, color: '#aaaaaa' }}>
-                  <ThumbsDown size={15} />
-                  <ThumbsUp size={15} />
-                  <MoreHorizontal size={15} />
-                </div>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#aaaaaa', fontSize: 12 }}>
-              <Heart size={15} />
-              <span>YTM Player Simulation</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Extension Popup Live Interactive Preview */}
-      <section>
-        <h2 className="ytm-section-title" style={{ marginBottom: 12 }}>
-          Browser Toolbar Popup Preview (380×520px)
-        </h2>
-        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-          <PopupView
-            onOpenDashboard={(hash) => {
-              if (hash?.includes('wrapped')) onNavigate({ page: 'wrapped' });
-              else if (hash?.includes('settings')) onNavigate({ page: 'settings' });
-              else onNavigate({ page: 'overview' });
-            }}
-          />
-        </div>
       </section>
     </div>
   );

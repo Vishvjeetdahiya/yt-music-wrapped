@@ -4,10 +4,13 @@ import { Artwork } from '../../components/common/Artwork';
 import { ChipBar } from '../../components/common/ChipBar';
 import { useData } from '../../data/dataProvider';
 import { getDisplayArtistName, getDisplayTrackTitle } from '../../utils/format';
+import { BackupPage } from '../settings/SettingsPages';
+
+export type CurationTab = 'tracks' | 'artists' | 'merge' | 'ignored' | 'backup';
 
 export const CurationPage: React.FC<{
-  tab: 'tracks' | 'artists' | 'merge' | 'ignored';
-  onTabChange: (t: 'tracks' | 'artists' | 'merge' | 'ignored') => void;
+  tab: CurationTab;
+  onTabChange: (t: CurationTab) => void;
   searchQuery: string;
 }> = ({ tab, onTabChange, searchQuery }) => {
   const data = useData();
@@ -46,11 +49,11 @@ export const CurationPage: React.FC<{
   const ignoredArtists = data.artists.filter((a) => a.isIgnored);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="ytm-animate-enter" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
-          <div className="ytm-section-eyebrow">Non-Destructive Metadata Control</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Metadata &amp; Merges</h1>
+          <div className="ytm-section-eyebrow">Library Hygiene &amp; Portability</div>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Cleanup &amp; Backup</h1>
         </div>
       </div>
 
@@ -60,6 +63,7 @@ export const CurationPage: React.FC<{
           { value: 'artists', label: 'Artist Editor' },
           { value: 'merge', label: 'Duplicate Merging', count: data.suggestions.length },
           { value: 'ignored', label: 'Ignore List', count: ignoredTracks.length + ignoredArtists.length },
+          { value: 'backup', label: 'Backup & Restore' },
         ]}
         value={tab}
         onChange={onTabChange}
@@ -424,6 +428,8 @@ export const CurationPage: React.FC<{
           </div>
         </div>
       )}
+
+      {tab === 'backup' && <BackupPage embedded />}
     </div>
   );
 };

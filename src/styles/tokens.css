@@ -7,57 +7,148 @@
 @import '@fontsource/jetbrains-mono/600.css';
 @import '../components/common/common.css';
 
+/* ==========================================================================
+   THEME 1: GLASS DARK (Default — Frosted Obsidian Glassmorphism + Ambient Aura)
+   ========================================================================== */
 :root,
+[data-theme='glass-dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #07070d;
+  --bg-surface: rgba(24, 24, 34, 0.56);
+  --bg-elevated: rgba(38, 38, 52, 0.62);
+  --bg-overlay: rgba(26, 27, 38, 0.88);
+  --bg-header: rgba(10, 10, 16, 0.68);
+  --bg-hover: rgba(255, 255, 255, 0.11);
+  --bg-active-row: rgba(255, 255, 255, 0.15);
+  --bg-input: rgba(255, 255, 255, 0.08);
+
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --text-primary: #ffffff;
+  --text-secondary: #b8bcc8;
+  --text-muted: #82889b;
+
+  --chip-bg: rgba(255, 255, 255, 0.1);
+  --chip-hover: rgba(255, 255, 255, 0.19);
+  --chip-active-bg: #ffffff;
+  --chip-active-fg: #07070d;
+
+  --accent-primary: #ff1e4d;
+  --accent-primary-hover: #ff4269;
+  --accent-soft: rgba(255, 30, 77, 0.2);
+  --chart-secondary: #3ea6ff;
+  --chart-tertiary: #a78bfa;
+
+  --status-active: #2dd466;
+  --status-paused: #f59e0b;
+  --status-private: #818cf8;
+  --status-danger: #ef4444;
+
+  --shadow-popover: 0 14px 40px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.34);
+  --aura-opacity: 1;
+}
+
+/* ==========================================================================
+   THEME 2: GLASS LIGHT (Frosted Daylight Glass + Soft Pastel Aurora)
+   ========================================================================== */
+[data-theme='glass-light'] {
+  color-scheme: light;
+
+  --bg-canvas: #eef0f6;
+  --bg-surface: rgba(255, 255, 255, 0.68);
+  --bg-elevated: rgba(255, 255, 255, 0.82);
+  --bg-overlay: rgba(255, 255, 255, 0.92);
+  --bg-header: rgba(245, 246, 251, 0.72);
+  --bg-hover: rgba(15, 23, 42, 0.06);
+  --bg-active-row: rgba(15, 23, 42, 0.09);
+  --bg-input: rgba(255, 255, 255, 0.74);
+
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.2);
+
+  --text-primary: #0f1117;
+  --text-secondary: #4e5568;
+  --text-muted: #6c7387;
+
+  --chip-bg: rgba(15, 23, 42, 0.07);
+  --chip-hover: rgba(15, 23, 42, 0.13);
+  --chip-active-bg: #0f1117;
+  --chip-active-fg: #ffffff;
+
+  --accent-primary: #d90429;
+  --accent-primary-hover: #ef233c;
+  --accent-soft: rgba(217, 4, 41, 0.12);
+  --chart-secondary: #065fd4;
+  --chart-tertiary: #7c3aed;
+
+  --status-active: #16a34a;
+  --status-paused: #d97706;
+  --status-private: #4f46e5;
+  --status-danger: #dc2626;
+
+  --shadow-popover: 0 14px 36px rgba(15, 23, 42, 0.14);
+  --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.07);
+  --aura-opacity: 0.85;
+}
+
+/* ==========================================================================
+   THEME 3: MIDNIGHT YTM (Classic Obsidian #030303 YouTube Music Dark)
+   ========================================================================== */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Native YouTube Music Tonal Surfaces */
   --bg-canvas: #030303;
   --bg-surface: #121212;
   --bg-elevated: #212121;
   --bg-overlay: #282828;
+  --bg-header: #030303;
   --bg-hover: rgba(255, 255, 255, 0.1);
   --bg-active-row: rgba(255, 255, 255, 0.14);
   --bg-input: rgba(255, 255, 255, 0.08);
 
-  /* Hairlines */
+  --glass-blur: none;
+  --glass-highlight: none;
+
   --border-subtle: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.22);
 
-  /* Typography */
   --text-primary: #ffffff;
   --text-secondary: #aaaaaa;
   --text-muted: #717171;
 
-  /* YTM Signature High-Contrast Active Chips & CTAs */
   --chip-bg: rgba(255, 255, 255, 0.1);
   --chip-hover: rgba(255, 255, 255, 0.2);
   --chip-active-bg: #ffffff;
   --chip-active-fg: #030303;
 
-  /* Brand & Analytical Accents */
   --accent-primary: #ff0033;
   --accent-primary-hover: #ff2954;
   --accent-soft: rgba(255, 0, 51, 0.16);
   --chart-secondary: #3ea6ff;
   --chart-tertiary: #a78bfa;
 
-  /* Status */
   --status-active: #2ba640;
   --status-paused: #f59e0b;
   --status-private: #7c8cf8;
   --status-danger: #ef4444;
 
-  /* Heatmap 5-Step Scale */
-  --heat-0: #1a1a1a;
-  --heat-1: #52111f;
-  --heat-2: #8c152b;
-  --heat-3: #c71033;
-  --heat-4: #ff0033;
-
   --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.65);
+  --shadow-card: none;
+  --aura-opacity: 0;
 }
 
+/* ==========================================================================
+   THEME 4: CLEAN LIGHT (Crisp Material Light)
+   ========================================================================== */
 [data-theme='light'] {
   color-scheme: light;
 
@@ -65,9 +156,13 @@
   --bg-surface: #f8f8f8;
   --bg-elevated: #f2f2f2;
   --bg-overlay: #ffffff;
+  --bg-header: #ffffff;
   --bg-hover: rgba(0, 0, 0, 0.06);
   --bg-active-row: rgba(0, 0, 0, 0.08);
   --bg-input: #f2f2f2;
+
+  --glass-blur: none;
+  --glass-highlight: none;
 
   --border-subtle: rgba(0, 0, 0, 0.09);
   --border-strong: rgba(0, 0, 0, 0.22);
@@ -92,13 +187,9 @@
   --status-private: #4f46e5;
   --status-danger: #dc2626;
 
-  --heat-0: #eeeeee;
-  --heat-1: #fad2da;
-  --heat-2: #f28ca0;
-  --heat-3: #df3b5b;
-  --heat-4: #b80024;
-
   --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-card: none;
+  --aura-opacity: 0;
 }
 
 :root {
@@ -107,16 +198,17 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --header-height: 64px;
-  --guide-width: 240px;
+  --guide-width: 224px;
   --guide-mini-width: 72px;
 
-  --radius-art-sm: 4px;
-  --radius-art-md: 8px;
-  --radius-chip: 8px;
-  --radius-panel: 12px;
+  --radius-art-sm: 6px;
+  --radius-art-md: 10px;
+  --radius-chip: 9999px;
+  --radius-panel: 16px;
   --radius-pill: 9999px;
 
-  --ease-ytm: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-ytm: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -170,7 +262,7 @@ a {
   white-space: nowrap;
 }
 
-/* Custom sleek scrollbars matching YTM */
+/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -183,7 +275,125 @@ a {
   border-radius: 9999px;
 }
 
-/* Reusable YTM surface & button primitives */
+/* ==========================================================================
+   ANIMATIONS & MICRO-DELIGHTS
+   ========================================================================== */
+@keyframes ytmFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ytmPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes auraDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 6%, 0) scale(1.08);
+  }
+}
+
+@keyframes auraDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+  }
+}
+
+.ytm-animate-enter {
+  animation: ytmFadeSlideUp 260ms var(--ease-spring) both;
+}
+
+.ytm-animate-pop {
+  animation: ytmPopIn 280ms var(--ease-spring) both;
+}
+
+.ytm-stagger-1 { animation-delay: 30ms; }
+.ytm-stagger-2 { animation-delay: 60ms; }
+.ytm-stagger-3 { animation-delay: 90ms; }
+.ytm-stagger-4 { animation-delay: 120ms; }
+
+/* Animated Audio Equalizer Bars */
+.ytm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.ytm-eq__bar {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: eqBounce 850ms ease-in-out infinite;
+}
+.ytm-eq__bar:nth-child(2) {
+  animation-delay: 190ms;
+  animation-duration: 720ms;
+}
+.ytm-eq__bar:nth-child(3) {
+  animation-delay: 360ms;
+  animation-duration: 940ms;
+}
+
+/* Toggle Switch (Settings / Badge Control) */
+.ytm-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: var(--chip-bg);
+  padding: 2px;
+  transition: background-color var(--ease-ytm), border-color var(--ease-ytm);
+  flex-shrink: 0;
+}
+.ytm-switch--on {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+.ytm-switch__thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform var(--ease-spring);
+}
+.ytm-switch--on .ytm-switch__thumb {
+  transform: translateX(20px);
+}
+
+/* Reusable YTM Glass & Surface Primitives */
 .ytm-pill-btn {
   display: inline-flex;
   align-items: center;
@@ -198,12 +408,25 @@ a {
   transition: background-color var(--ease-ytm), opacity var(--ease-ytm), transform var(--ease-ytm);
   white-space: nowrap;
 }
+.ytm-pill-btn:active {
+  transform: scale(0.97);
+}
 .ytm-pill-btn--primary {
   background: var(--chip-active-bg);
   color: var(--chip-active-fg);
 }
 .ytm-pill-btn--primary:hover {
-  opacity: 0.9;
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+.ytm-pill-btn--accent {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, #ff5874 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(255, 0, 51, 0.28);
+}
+.ytm-pill-btn--accent:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 .ytm-pill-btn--secondary {
   background: var(--chip-bg);
@@ -239,16 +462,23 @@ a {
   border: none;
   background: transparent;
   color: var(--text-primary);
-  transition: background-color var(--ease-ytm);
+  transition: background-color var(--ease-ytm), transform var(--ease-ytm);
 }
 .ytm-icon-btn:hover {
   background: var(--bg-hover);
 }
+.ytm-icon-btn:active {
+  transform: scale(0.94);
+}
 
 .ytm-panel {
   background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
+  box-shadow: var(--glass-highlight), var(--shadow-card);
+  transition: border-color var(--ease-ytm), transform var(--ease-ytm);
 }
 
 .ytm-section-header {

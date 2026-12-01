@@ -1,11 +1,45 @@
 .ytm-shell {
+  position: relative;
   display: flex;
   min-height: 100vh;
   background: var(--bg-canvas);
   color: var(--text-primary);
+  overflow-x: hidden;
 }
 
-/* Top sticky 64px navigation bar */
+/* Ambient Floating Aura Backdrop for Glassmorphism Themes */
+.ytm-aura-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--aura-opacity, 0);
+  transition: opacity 300ms ease;
+}
+.ytm-aura-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+}
+.ytm-aura-orb--1 {
+  width: 560px;
+  height: 560px;
+  top: -160px;
+  left: 12%;
+  background: radial-gradient(circle, rgba(255, 30, 77, 0.34) 0%, rgba(168, 85, 247, 0.14) 55%, transparent 75%);
+  animation: auraDriftA 18s ease-in-out infinite;
+}
+.ytm-aura-orb--2 {
+  width: 520px;
+  height: 520px;
+  bottom: -140px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(62, 166, 255, 0.28) 0%, rgba(124, 58, 237, 0.16) 55%, transparent 75%);
+  animation: auraDriftB 22s ease-in-out infinite;
+}
+
+/* Top sticky 64px frosted navigation bar */
 .ytm-topbar {
   position: fixed;
   top: 0;
@@ -18,15 +52,17 @@
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px 0 12px;
-  background: var(--bg-canvas);
+  background: var(--bg-header);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--border-subtle);
 }
 
 .ytm-topbar__left {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 210px;
+  gap: 10px;
+  min-width: 204px;
 }
 
 .ytm-brand {
@@ -39,15 +75,16 @@
   border-radius: 8px;
 }
 .ytm-brand__disc {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--accent-primary);
+  background: linear-gradient(135deg, var(--accent-primary), #ff5c7c);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(255, 0, 51, 0.32);
 }
 .ytm-brand__text {
   font-family: var(--font-display);
@@ -59,7 +96,7 @@
 
 .ytm-search-wrap {
   flex: 1;
-  max-width: 460px;
+  max-width: 440px;
   position: relative;
   display: flex;
   align-items: center;
@@ -72,13 +109,13 @@
 }
 .ytm-search-input {
   width: 100%;
-  height: 40px;
-  padding: 0 16px 0 42px;
-  border-radius: var(--radius-art-md);
+  height: 38px;
+  padding: 0 16px 0 40px;
+  border-radius: 9999px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-input);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   transition: border-color var(--ease-ytm), background-color var(--ease-ytm);
 }
 .ytm-search-input::placeholder {
@@ -94,34 +131,68 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  position: relative;
 }
 
-/* Left YTM Guide Sidebar */
+.ytm-theme-menu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  width: 224px;
+  padding: 8px;
+  background: var(--bg-overlay);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-popover);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ytm-theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  transition: background-color var(--ease-ytm);
+}
+.ytm-theme-option:hover {
+  background: var(--bg-hover);
+}
+.ytm-theme-option--active {
+  background: var(--bg-active-row);
+  font-weight: 600;
+}
+
+/* Simplified Left YTM Guide Sidebar */
 .ytm-guide {
   position: fixed;
   top: var(--header-height);
   left: 0;
   bottom: 0;
   width: var(--guide-width);
-  background: var(--bg-canvas);
+  background: var(--bg-header);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-right: 1px solid var(--border-subtle);
-  padding: 12px 10px 24px;
+  padding: 16px 12px 24px;
   overflow-y: auto;
   z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   transition: width var(--ease-ytm);
 }
 .ytm-guide--collapsed {
   width: var(--guide-mini-width);
-  padding: 12px 6px;
-}
-
-.ytm-guide__group-label {
-  padding: 8px 12px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  padding: 14px 6px;
 }
 
 .ytm-guide__divider {
@@ -134,24 +205,26 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 40px;
+  gap: 14px;
+  height: 44px;
   padding: 0 12px;
-  border-radius: var(--radius-art-md);
-  border: none;
+  border-radius: 12px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
-  transition: background-color var(--ease-ytm), color var(--ease-ytm);
+  transition: background-color var(--ease-ytm), color var(--ease-ytm), border-color var(--ease-ytm), transform var(--ease-ytm);
 }
 .ytm-guide__item:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
+  transform: translateX(2px);
 }
 .ytm-guide__item--active {
   background: var(--bg-active-row);
+  border-color: var(--border-subtle);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -165,12 +238,14 @@
   font-size: 10px;
   text-align: center;
 }
-.ytm-guide--collapsed .ytm-guide__group-label {
-  display: none;
+.ytm-guide--collapsed .ytm-guide__item:hover {
+  transform: none;
 }
 
 /* Main Workspace */
 .ytm-main {
+  position: relative;
+  z-index: 1;
   flex: 1;
   margin-top: var(--header-height);
   margin-left: var(--guide-width);
@@ -182,22 +257,8 @@
   margin-left: var(--guide-mini-width);
 }
 .ytm-main-inner {
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
-}
-
-.ytm-mock-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  margin-bottom: 18px;
-  border-radius: var(--radius-art-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 
 .ytm-mobile-backdrop {
@@ -247,5 +308,11 @@
   }
   .ytm-hide-mobile {
     display: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .ytm-search-wrap {
+    display: none;
   }
 }

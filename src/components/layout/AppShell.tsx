@@ -1,32 +1,22 @@
 import React, { useState } from 'react';
 import {
-  Activity,
-  Calendar,
-  Clock,
+  Check,
   Compass,
-  Database,
-  Disc3,
-  Flame,
-  History,
+  FolderCog,
   Home,
   Menu,
-  Mic2,
-  Moon,
-  Music,
+  Music2,
+  Palette,
   Pause,
   Play,
-  Radio,
   Search,
   Settings,
-  SlidersHorizontal,
   Sparkles,
-  Sun,
-  TrendingUp,
   Undo2,
   X,
 } from 'lucide-react';
-import { useData } from '../../data/dataProvider';
-import type { DashboardRoute } from '../../types/domain';
+import { useData, useLivePreview } from '../../data/dataProvider';
+import type { DashboardRoute, ThemePreference } from '../../types/domain';
 import { StatusBadge } from '../common/StatusBadge';
 import './AppShell.css';
 
@@ -39,43 +29,26 @@ interface NavEntry {
   matchPages: string[];
 }
 
-const NAV_GROUPS: Array<{ title: string | null; items: NavEntry[] }> = [
-  {
-    title: null,
-    items: [
-      { id: 'overview', label: 'Overview', miniLabel: 'Home', icon: <Home size={19} />, route: { page: 'overview' }, matchPages: ['overview'] },
-      { id: 'wrapped', label: 'Wrapped Stories', miniLabel: 'Wrapped', icon: <Sparkles size={19} />, route: { page: 'wrapped' }, matchPages: ['wrapped'] },
-      { id: 'trends', label: 'Listening Trends', miniLabel: 'Trends', icon: <TrendingUp size={19} />, route: { page: 'trends' }, matchPages: ['trends'] },
-      { id: 'history', label: 'Listening Activity', miniLabel: 'History', icon: <History size={19} />, route: { page: 'history' }, matchPages: ['history'] },
-    ],
-  },
-  {
-    title: 'Library',
-    items: [
-      { id: 'top-tracks', label: 'Top Tracks', miniLabel: 'Tracks', icon: <Music size={19} />, route: { page: 'top-tracks' }, matchPages: ['top-tracks', 'track-detail'] },
-      { id: 'top-artists', label: 'Top Artists', miniLabel: 'Artists', icon: <Mic2 size={19} />, route: { page: 'top-artists' }, matchPages: ['top-artists', 'artist-detail'] },
-      { id: 'top-albums', label: 'Top Albums', miniLabel: 'Albums', icon: <Disc3 size={19} />, route: { page: 'top-albums' }, matchPages: ['top-albums', 'album-detail'] },
-    ],
-  },
-  {
-    title: 'Analytics',
-    items: [
-      { id: 'calendar', label: 'Listening Calendar', miniLabel: 'Calendar', icon: <Calendar size={19} />, route: { page: 'calendar' }, matchPages: ['calendar'] },
-      { id: 'time-of-day', label: '24h Clock & Hours', miniLabel: '24h Clock', icon: <Clock size={19} />, route: { page: 'time-of-day' }, matchPages: ['time-of-day'] },
-      { id: 'sessions', label: 'Listening Sessions', miniLabel: 'Sessions', icon: <Radio size={19} />, route: { page: 'sessions' }, matchPages: ['sessions'] },
-      { id: 'discovery', label: 'Discovery vs Comfort', miniLabel: 'Discovery', icon: <Compass size={19} />, route: { page: 'discovery' }, matchPages: ['discovery'] },
-      { id: 'obsession', label: 'Skips & Obsession', miniLabel: 'Obsession', icon: <Flame size={19} />, route: { page: 'obsession' }, matchPages: ['obsession'] },
-      { id: 'evolution', label: 'Artist Evolution', miniLabel: 'Evolution', icon: <Activity size={19} />, route: { page: 'evolution' }, matchPages: ['evolution'] },
-    ],
-  },
-  {
-    title: 'Manage',
-    items: [
-      { id: 'curation', label: 'Metadata & Merges', miniLabel: 'Curate', icon: <SlidersHorizontal size={19} />, route: { page: 'curation', tab: 'tracks' }, matchPages: ['curation'] },
-      { id: 'backup', label: 'Backup & Storage', miniLabel: 'Backup', icon: <Database size={19} />, route: { page: 'backup' }, matchPages: ['backup'] },
-      { id: 'settings', label: 'Settings & Previews', miniLabel: 'Settings', icon: <Settings size={19} />, route: { page: 'settings' }, matchPages: ['settings', 'badge-preview'] },
-    ],
-  },
+const NAV_ITEMS: NavEntry[] = [
+  { id: 'wrapped', label: 'Wrapped', miniLabel: 'Wrapped', icon: <Sparkles size={19} />, route: { page: 'wrapped' }, matchPages: ['wrapped'] },
+  { id: 'overview', label: 'Overview', miniLabel: 'Home', icon: <Home size={19} />, route: { page: 'overview' }, matchPages: ['overview'] },
+  { id: 'top-music', label: 'Top Music', miniLabel: 'Music', icon: <Music2 size={19} />, route: { page: 'top-music', tab: 'tracks' }, matchPages: ['top-music', 'track-detail', 'artist-detail', 'album-detail'] },
+  { id: 'vibe', label: 'Listening Vibe', miniLabel: 'Vibe', icon: <Compass size={19} />, route: { page: 'vibe', tab: 'trends' }, matchPages: ['vibe'] },
+  { id: 'curation', label: 'Cleanup & Backup', miniLabel: 'Data', icon: <FolderCog size={19} />, route: { page: 'curation', tab: 'tracks' }, matchPages: ['curation'] },
+  { id: 'settings', label: 'Settings', miniLabel: 'Settings', icon: <Settings size={19} />, route: { page: 'settings' }, matchPages: ['settings'] },
+];
+
+export const THEME_OPTIONS: Array<{
+  value: ThemePreference;
+  label: string;
+  desc: string;
+  swatch: string;
+}> = [
+  { value: 'glass-dark', label: 'Glass Dark', desc: 'Frosted dark aura', swatch: 'linear-gradient(135deg, #25132d, #0f172a)' },
+  { value: 'glass-light', label: 'Glass Light', desc: 'Frosted bright aura', swatch: 'linear-gradient(135deg, #fde2e8, #e0ecff)' },
+  { value: 'dark', label: 'Midnight YTM', desc: 'Pure #030303 black', swatch: '#030303' },
+  { value: 'light', label: 'Clean Light', desc: 'Crisp #FFFFFF surface', swatch: '#ffffff' },
+  { value: 'system', label: 'Match System', desc: 'Auto OS appearance', swatch: 'linear-gradient(135deg, #111827 50%, #f8fafc 50%)' },
 ];
 
 export const AppShell: React.FC<{
@@ -87,17 +60,17 @@ export const AppShell: React.FC<{
 }> = ({ route, onNavigate, searchQuery, onSearchChange, children }) => {
   const {
     settings,
-    livePreview,
-    resolvedTheme,
     setTheme,
     toggleTrackingPaused,
     toastMessage,
     dismissToast,
     undoMutation,
   } = useData();
+  const livePreview = useLivePreview();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
 
   const handleToggleSidebar = () => {
     if (window.innerWidth <= 768) {
@@ -112,8 +85,16 @@ export const AppShell: React.FC<{
     setMobileOpen(false);
   };
 
+  const activeThemeLabel =
+    THEME_OPTIONS.find((t) => t.value === settings.theme)?.label ?? 'Theme';
+
   return (
     <div className="ytm-shell">
+      <div className="ytm-aura-backdrop" aria-hidden="true">
+        <div className="ytm-aura-orb ytm-aura-orb--1" />
+        <div className="ytm-aura-orb ytm-aura-orb--2" />
+      </div>
+
       <header className="ytm-topbar">
         <div className="ytm-topbar__left">
           <button
@@ -128,7 +109,7 @@ export const AppShell: React.FC<{
           <button
             type="button"
             className="ytm-brand"
-            onClick={() => handleNav({ page: 'overview' })}
+            onClick={() => handleNav({ page: 'wrapped' })}
           >
             <span className="ytm-brand__disc" aria-hidden="true">
               <Play size={13} fill="#ffffff" />
@@ -138,7 +119,7 @@ export const AppShell: React.FC<{
         </div>
 
         <div className="ytm-search-wrap">
-          <Search size={17} className="ytm-search-icon" aria-hidden="true" />
+          <Search size={16} className="ytm-search-icon" aria-hidden="true" />
           <input
             type="search"
             className="ytm-search-input"
@@ -167,13 +148,52 @@ export const AppShell: React.FC<{
 
           <button
             type="button"
-            className="ytm-icon-btn"
-            aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
-            title={`Theme: ${resolvedTheme === 'dark' ? 'Dark' : 'Light'} (click to switch)`}
-            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="ytm-pill-btn ytm-pill-btn--secondary"
+            style={{ height: 32, padding: '0 12px', fontSize: 12 }}
+            aria-label="Choose appearance theme"
+            aria-expanded={themeMenuOpen}
+            onClick={() => setThemeMenuOpen((o) => !o)}
           >
-            {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <Palette size={14} />
+            <span className="ytm-hide-mobile">{activeThemeLabel}</span>
           </button>
+
+          {themeMenuOpen && (
+            <div className="ytm-theme-menu ytm-animate-pop" role="menu" aria-label="Theme selector">
+              {THEME_OPTIONS.map((opt) => {
+                const active = settings.theme === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    className={`ytm-theme-option ${active ? 'ytm-theme-option--active' : ''}`}
+                    onClick={() => {
+                      setTheme(opt.value);
+                      setThemeMenuOpen(false);
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: '50%',
+                        background: opt.swatch,
+                        border: '1px solid var(--border-strong)',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', lineHeight: 1.2 }}>{opt.label}</span>
+                      <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{opt.desc}</span>
+                    </span>
+                    {active && <Check size={14} color="var(--accent-primary)" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </header>
 
@@ -186,51 +206,69 @@ export const AppShell: React.FC<{
         className={`ytm-guide ${collapsed ? 'ytm-guide--collapsed' : ''} ${mobileOpen ? 'ytm-guide--mobile-open' : ''}`}
         aria-label="Primary dashboard navigation"
       >
-        {NAV_GROUPS.map((group, gIdx) => (
-          <React.Fragment key={group.title ?? `g_${gIdx}`}>
-            {gIdx > 0 && <div className="ytm-guide__divider" />}
-            {group.title && <div className="ytm-guide__group-label">{group.title}</div>}
-            {group.items.map((item) => {
-              const isActive = item.matchPages.includes(route.page);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ytm-guide__item ${isActive ? 'ytm-guide__item--active' : ''}`}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => handleNav(item.route)}
-                  title={collapsed ? item.label : undefined}
-                >
-                  {item.icon}
-                  <span className="truncate">{collapsed ? item.miniLabel : item.label}</span>
-                </button>
-              );
-            })}
-          </React.Fragment>
-        ))}
+        {NAV_ITEMS.slice(0, 4).map((item) => {
+          const isActive = item.matchPages.includes(route.page);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`ytm-guide__item ${isActive ? 'ytm-guide__item--active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleNav(item.route)}
+              title={collapsed ? item.label : undefined}
+            >
+              {item.icon}
+              <span className="truncate">{collapsed ? item.miniLabel : item.label}</span>
+            </button>
+          );
+        })}
+
+        <div className="ytm-guide__divider" />
+
+        {NAV_ITEMS.slice(4).map((item) => {
+          const isActive = item.matchPages.includes(route.page);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`ytm-guide__item ${isActive ? 'ytm-guide__item--active' : ''}`}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleNav(item.route)}
+              title={collapsed ? item.label : undefined}
+            >
+              {item.icon}
+              <span className="truncate">{collapsed ? item.miniLabel : item.label}</span>
+            </button>
+          );
+        })}
+
+        {!collapsed && (
+          <div
+            style={{
+              marginTop: 'auto',
+              padding: '12px',
+              borderRadius: 12,
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: 11.5,
+              color: 'var(--text-secondary)',
+              lineHeight: 1.45,
+            }}
+          >
+            <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: 2 }}>
+              100% Local Preview
+            </strong>
+            Mock YouTube Music history. Tracking engine connects in Phase 3.
+          </div>
+        )}
       </aside>
 
       <main className={`ytm-main ${collapsed ? 'ytm-main--collapsed' : ''}`}>
-        <div className="ytm-main-inner">
-          <div className="ytm-mock-banner">
-            <span>
-              <strong>UI Preview Mode:</strong> Displaying local mock YouTube Music listening history (tracking engine &amp; IndexedDB connect in Phase 3).
-            </span>
-            <button
-              type="button"
-              className="ytm-link-btn"
-              style={{ color: 'var(--text-primary)', fontWeight: 500, whiteSpace: 'nowrap' }}
-              onClick={() => handleNav({ page: 'badge-preview' })}
-            >
-              Inspect Popup &amp; Player Badge →
-            </button>
-          </div>
-          {children}
-        </div>
+        <div className="ytm-main-inner">{children}</div>
       </main>
 
       {toastMessage && (
-        <div className="ytm-toast" role="status" aria-live="polite">
+        <div className="ytm-toast ytm-animate-pop" role="status" aria-live="polite">
           <span>{toastMessage.text}</span>
           {toastMessage.undoId && (
             <button

@@ -11,7 +11,7 @@ import { createArtworkDataUri } from '../utils/artworkGenerator';
 import { toLocalDateKey } from '../utils/format';
 
 export const DEFAULT_USER_SETTINGS: UserSettings = {
-  theme: 'dark',
+  theme: 'glass-dark',
   trackingPaused: false,
   autoPauseIncognito: true,
   minSecondsThreshold: 30,
@@ -24,7 +24,10 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   sessionGapMinutes: 15,
   discoveryWindowDays: 30,
   weekStart: 'monday',
+  badgeEnabled: true,
   badgeDisplayMode: 'always',
+  badgePlacement: 'middle_title',
+  badgeShowFirstListen: true,
   artworkCacheEnabled: true,
   excludeIgnoredFromAnalytics: true,
 };

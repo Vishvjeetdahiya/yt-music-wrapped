@@ -1,4 +1,6 @@
-export type ThemePreference = 'dark' | 'light' | 'system';
+export type ThemePreference = 'glass-dark' | 'glass-light' | 'dark' | 'light' | 'system';
+
+export type ResolvedTheme = 'glass-dark' | 'glass-light' | 'dark' | 'light';
 
 export type TimePeriod = 'today' | 'week' | 'month' | 'year' | 'all';
 
@@ -12,7 +14,8 @@ export type TrackingStatus =
   | 'ad_break'
   | 'idle';
 
-export type BadgeDisplayMode = 'always' | 'known_only' | 'compact' | 'hidden';
+export type BadgeDisplayMode = 'always' | 'compact' | 'time_only' | 'hidden';
+export type BadgePlacement = 'middle_title' | 'right_controls';
 
 export interface ArtistEntity {
   artistId: string;
@@ -93,19 +96,6 @@ export interface ListeningSession {
   topTrackPlays: number;
 }
 
-export interface TrackObsessionBreakdown {
-  trackId: string;
-  score: number; // 0..100
-  repeatComponent: number; // 0..1
-  consecutiveComponent: number; // 0..1
-  densityComponent: number; // 0..1
-  sessionComponent: number; // 0..1
-  qualifiedPlays: number;
-  maxConsecutiveStreak: number;
-  peak7DayPlays: number;
-  maxSessionShare: number;
-}
-
 export interface TrackRankingItem {
   track: TrackEntity;
   artists: ArtistEntity[];
@@ -113,12 +103,6 @@ export interface TrackRankingItem {
   totalListenedMs: number;
   qualifiedPlays: number;
   totalEvents: number;
-  skipCount: number;
-  completedCount: number;
-  avgCompletionRatio: number | null;
-  medianSkipMs: number | null;
-  obsessionScore: number;
-  obsessionBreakdown: TrackObsessionBreakdown;
 }
 
 export interface ArtistRankingItem {
@@ -160,17 +144,20 @@ export interface UserSettings {
   theme: ThemePreference;
   trackingPaused: boolean;
   autoPauseIncognito: boolean;
-  minSecondsThreshold: number; // default 30
-  minPercentThreshold: number; // default 50
-  requireBothThresholds: boolean; // default false (OR)
-  minCaptureFloorSec: number; // default 3
+  minSecondsThreshold: number;
+  minPercentThreshold: number;
+  requireBothThresholds: boolean;
+  minCaptureFloorSec: number;
   includePartialTimeInTotals: boolean;
   stripTopicAndNoise: boolean;
   stripVevoSuffix: boolean;
-  sessionGapMinutes: number; // default 15
-  discoveryWindowDays: number; // default 30
+  sessionGapMinutes: number;
+  discoveryWindowDays: number;
   weekStart: 'monday' | 'sunday';
+  badgeEnabled: boolean;
   badgeDisplayMode: BadgeDisplayMode;
+  badgePlacement: BadgePlacement;
+  badgeShowFirstListen: boolean;
   artworkCacheEnabled: boolean;
   excludeIgnoredFromAnalytics: boolean;
 }
@@ -184,23 +171,12 @@ export interface LiveSessionPreview {
 }
 
 export type DashboardRoute =
-  | { page: 'overview' }
   | { page: 'wrapped' }
-  | { page: 'trends' }
-  | { page: 'calendar' }
-  | { page: 'history' }
-  | { page: 'top-tracks' }
-  | { page: 'top-artists' }
-  | { page: 'top-albums' }
-  | { page: 'time-of-day' }
-  | { page: 'sessions' }
-  | { page: 'discovery' }
-  | { page: 'obsession' }
-  | { page: 'evolution' }
+  | { page: 'overview' }
+  | { page: 'top-music'; tab: 'tracks' | 'artists' | 'albums' | 'history' }
+  | { page: 'vibe'; tab: 'trends' | 'time-of-day' | 'sessions' | 'discovery' | 'evolution' }
   | { page: 'track-detail'; id: string }
   | { page: 'artist-detail'; id: string }
   | { page: 'album-detail'; id: string }
-  | { page: 'curation'; tab: 'tracks' | 'artists' | 'merge' | 'ignored' }
-  | { page: 'backup' }
-  | { page: 'settings' }
-  | { page: 'badge-preview' };
+  | { page: 'curation'; tab: 'tracks' | 'artists' | 'merge' | 'ignored' | 'backup' }
+  | { page: 'settings' };

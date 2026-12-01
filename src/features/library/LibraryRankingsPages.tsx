@@ -33,15 +33,16 @@ export const TopTracksPage: React.FC<{
   onPeriodChange: (p: TimePeriod) => void;
   searchQuery: string;
   onNavigate: (r: DashboardRoute) => void;
-}> = ({ period, onPeriodChange, searchQuery, onNavigate }) => {
+  embedded?: boolean;
+}> = ({ period, onPeriodChange, searchQuery, onNavigate, embedded = false }) => {
   const data = useData();
-  const [sortBy, setSortBy] = useState<'time' | 'plays' | 'obsession' | 'completion'>('time');
+  const [sortBy, setSortBy] = useState<'time' | 'plays'>('time');
   const [contentType, setContentType] = useState<'all' | ContentType>('all');
   const [editingTrackId, setEditingTrackId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
 
   const events = useMemo(() => getVisibleEvents(data, period), [data, period]);
-  const rankings = useMemo(() => computeTrackRankings(data, events, period), [data, events, period]);
+  const rankings = useMemo(() => computeTrackRankings(data, events), [data, events]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -56,23 +57,23 @@ export const TopTracksPage: React.FC<{
       })
       .sort((a, b) => {
         if (sortBy === 'plays') return b.qualifiedPlays - a.qualifiedPlays || b.totalListenedMs - a.totalListenedMs;
-        if (sortBy === 'obsession') return b.obsessionScore - a.obsessionScore || b.qualifiedPlays - a.qualifiedPlays;
-        if (sortBy === 'completion') return (b.avgCompletionRatio ?? -1) - (a.avgCompletionRatio ?? -1);
         return b.totalListenedMs - a.totalListenedMs;
       });
   }, [rankings, searchQuery, contentType, sortBy]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Library Rankings</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Top Tracks</h1>
+    <div className="ytm-animate-enter" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {!embedded && (
+        <div className="ytm-section-header" style={{ marginBottom: 0 }}>
+          <div>
+            <div className="ytm-section-eyebrow">Top Music</div>
+            <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Top Tracks</h1>
+          </div>
+          <span className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+            {filtered.length} tracks
+          </span>
         </div>
-        <span className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
-          {filtered.length} tracks
-        </span>
-      </div>
+      )}
 
       <ChipBar options={PERIOD_CHIPS} value={period} onChange={onPeriodChange} />
 
@@ -93,9 +94,7 @@ export const TopTracksPage: React.FC<{
         <ChipBar
           options={[
             { value: 'time', label: 'Sort: Time' },
-            { value: 'plays', label: 'Plays' },
-            { value: 'obsession', label: 'Obsession' },
-            { value: 'completion', label: 'Completion' },
+            { value: 'plays', label: 'Sort: Plays' },
           ]}
           value={sortBy}
           onChange={setSortBy}
@@ -109,7 +108,6 @@ export const TopTracksPage: React.FC<{
             key={item.track.trackId}
             rank={idx + 1}
             item={item}
-            showObsessionTag={sortBy === 'obsession'}
             onInspectTrack={(id) => onNavigate({ page: 'track-detail', id })}
             onInspectArtist={(id) => onNavigate({ page: 'artist-detail', id })}
             onInspectAlbum={(id) => onNavigate({ page: 'album-detail', id })}
@@ -174,7 +172,7 @@ export const TopArtistsPage: React.FC<{
   const data = useData();
   const [sortBy, setSortBy] = useState<'time' | 'plays' | 'tracks'>('time');
   const events = useMemo(() => getVisibleEvents(data, period), [data, period]);
-  const trackRankings = useMemo(() => computeTrackRankings(data, events, period), [data, events, period]);
+  const trackRankings = useMemo(() => computeTrackRankings(data, events), [data, events]);
   const artists = useMemo(() => computeArtistRankings(data, trackRankings), [data, trackRankings]);
 
   const filtered = useMemo(() => {
@@ -285,7 +283,7 @@ export const TopAlbumsPage: React.FC<{
   const data = useData();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const events = useMemo(() => getVisibleEvents(data, period), [data, period]);
-  const trackRankings = useMemo(() => computeTrackRankings(data, events, period), [data, events, period]);
+  const trackRankings = useMemo(() => computeTrackRankings(data, events), [data, events]);
   const albums = useMemo(() => computeAlbumRankings(data, trackRankings), [data, trackRankings]);
 
   const filtered = useMemo(() => {
@@ -501,6 +499,63 @@ export const ListeningHistoryPage: React.FC<{
           </button>
         </div>
       )}
+    </div>
+  );
+};
+
+export const TopMusicPage: React.FC<{
+  tab: 'tracks' | 'artists' | 'albums' | 'history';
+  period: TimePeriod;
+  onPeriodChange: (p: TimePeriod) => void;
+  searchQuery: string;
+  onNavigate: (r: DashboardRoute) => void;
+}> = ({ tab, period, onPeriodChange, searchQuery, onNavigate }) => {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="ytm-section-header" style={{ marginBottom: 0 }}>
+        <div>
+          <div className="ytm-section-eyebrow">Your Library</div>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Top Music</h1>
+        </div>
+        <ChipBar
+          options={[
+            { value: 'tracks', label: 'Songs' },
+            { value: 'artists', label: 'Artists' },
+            { value: 'albums', label: 'Albums' },
+            { value: 'history', label: 'History' },
+          ]}
+          value={tab}
+          onChange={(nextTab) => onNavigate({ page: 'top-music', tab: nextTab })}
+          ariaLabel="Top Music section"
+        />
+      </div>
+
+      {tab === 'tracks' && (
+        <TopTracksPage
+          embedded
+          period={period}
+          onPeriodChange={onPeriodChange}
+          searchQuery={searchQuery}
+          onNavigate={onNavigate}
+        />
+      )}
+      {tab === 'artists' && (
+        <TopArtistsPage
+          period={period}
+          onPeriodChange={onPeriodChange}
+          searchQuery={searchQuery}
+          onNavigate={onNavigate}
+        />
+      )}
+      {tab === 'albums' && (
+        <TopAlbumsPage
+          period={period}
+          onPeriodChange={onPeriodChange}
+          searchQuery={searchQuery}
+          onNavigate={onNavigate}
+        />
+      )}
+      {tab === 'history' && <ListeningHistoryPage searchQuery={searchQuery} onNavigate={onNavigate} />}
     </div>
   );
 };
