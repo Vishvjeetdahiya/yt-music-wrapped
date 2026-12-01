@@ -16,29 +16,35 @@
   justify-content: center;
   gap: 6px;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 13px;
   border-radius: var(--radius-chip);
-  border: 1px solid transparent;
+  border: 1px solid var(--border-subtle);
   background: var(--chip-bg);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color var(--ease-ytm), color var(--ease-ytm);
+  transition: background var(--ease-ytm), border-color var(--ease-ytm), color var(--ease-ytm), transform var(--ease-ytm);
 }
 .ytm-chip:hover {
   background: var(--chip-hover);
+  border-color: var(--border-strong);
 }
 .ytm-chip[aria-selected='true'],
 .ytm-chip--active {
   background: var(--chip-active-bg);
   color: var(--chip-active-fg);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 .ytm-chip[aria-selected='true']:hover,
 .ytm-chip--active:hover {
   background: var(--chip-active-bg);
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 /* Artwork */
@@ -296,6 +302,10 @@
   font-size: 12px;
   font-weight: 500;
   background: var(--chip-bg);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   color: var(--text-primary);
 }
 .ytm-status-pill__dot {
@@ -334,10 +344,12 @@
   width: 100%;
   max-width: 440px;
   background: var(--bg-overlay);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
   padding: 20px;
-  box-shadow: var(--shadow-popover);
+  box-shadow: var(--glass-highlight), var(--shadow-popover);
 }
 .ytm-toast {
   position: fixed;
@@ -349,10 +361,12 @@
   gap: 12px;
   padding: 10px 16px;
   background: var(--bg-overlay);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-art-md);
-  box-shadow: var(--shadow-popover);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-highlight), var(--shadow-popover);
   z-index: 120;
   font-size: 13px;
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   Compass,
@@ -18,6 +18,7 @@ import {
 import { useData, useLivePreview } from '../../data/dataProvider';
 import type { DashboardRoute, ThemePreference } from '../../types/domain';
 import { StatusBadge } from '../common/StatusBadge';
+import { LiquidBackdrop } from './LiquidBackdrop';
 import './AppShell.css';
 
 interface NavEntry {
@@ -44,8 +45,8 @@ export const THEME_OPTIONS: Array<{
   desc: string;
   swatch: string;
 }> = [
-  { value: 'glass-dark', label: 'Glass Dark', desc: 'Frosted dark aura', swatch: 'linear-gradient(135deg, #25132d, #0f172a)' },
-  { value: 'glass-light', label: 'Glass Light', desc: 'Frosted bright aura', swatch: 'linear-gradient(135deg, #fde2e8, #e0ecff)' },
+  { value: 'glass-dark', label: 'Liquid Glass Dark', desc: 'Refracted obsidian glass', swatch: 'linear-gradient(135deg, #ff2a55, #38bdf8)' },
+  { value: 'glass-light', label: 'Liquid Glass Light', desc: 'Luminous frosted crystal', swatch: 'linear-gradient(135deg, #fed7aa, #f472b6, #7dd3fc)' },
   { value: 'dark', label: 'Midnight YTM', desc: 'Pure #030303 black', swatch: '#030303' },
   { value: 'light', label: 'Clean Light', desc: 'Crisp #FFFFFF surface', swatch: '#ffffff' },
   { value: 'system', label: 'Match System', desc: 'Auto OS appearance', swatch: 'linear-gradient(135deg, #111827 50%, #f8fafc 50%)' },
@@ -71,6 +72,22 @@ export const AppShell: React.FC<{
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const rafRef = useRef<number | null>(null);
+
+  const handleShellPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = (e.target as HTMLElement | null)?.closest?.(
+      '[data-glass-sheen="true"]',
+    ) as HTMLElement | null;
+    if (!target || rafRef.current !== null) return;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${Math.round(clientX - rect.left)}px`);
+      target.style.setProperty('--my', `${Math.round(clientY - rect.top)}px`);
+    });
+  };
 
   const handleToggleSidebar = () => {
     if (window.innerWidth <= 768) {
@@ -89,11 +106,8 @@ export const AppShell: React.FC<{
     THEME_OPTIONS.find((t) => t.value === settings.theme)?.label ?? 'Theme';
 
   return (
-    <div className="ytm-shell">
-      <div className="ytm-aura-backdrop" aria-hidden="true">
-        <div className="ytm-aura-orb ytm-aura-orb--1" />
-        <div className="ytm-aura-orb ytm-aura-orb--2" />
-      </div>
+    <div className="ytm-shell" onPointerMove={handleShellPointerMove}>
+      <LiquidBackdrop variant="dashboard" />
 
       <header className="ytm-topbar">
         <div className="ytm-topbar__left">
@@ -244,12 +258,11 @@ export const AppShell: React.FC<{
 
         {!collapsed && (
           <div
+            className="ytm-panel"
             style={{
               marginTop: 'auto',
               padding: '12px',
-              borderRadius: 12,
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
+              borderRadius: 14,
               fontSize: 11.5,
               color: 'var(--text-secondary)',
               lineHeight: 1.45,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   BarChart3,
   ExternalLink,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Artwork } from '../../components/common/Artwork';
 import { EqualizerBars, StatusBadge } from '../../components/common/StatusBadge';
+import { LiquidBackdrop } from '../../components/layout/LiquidBackdrop';
 import { computeStreaks, computeTrackRankings, getVisibleEvents } from '../../data/analyticsSelectors';
 import { useData, useLivePreview } from '../../data/dataProvider';
 import {
@@ -26,6 +27,7 @@ export const PopupView: React.FC<{
   const data = useData();
   const livePreview = useLivePreview();
   const { settings, resolvedTheme, isDarkTheme, setTheme, toggleTrackingPaused } = data;
+  const rafRef = useRef<number | null>(null);
 
   const todayEvents = getVisibleEvents(data, 'today');
   const allEvents = getVisibleEvents(data, 'all');
@@ -70,6 +72,21 @@ export const PopupView: React.FC<{
     }
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = (e.target as HTMLElement | null)?.closest?.(
+      '[data-glass-sheen="true"]',
+    ) as HTMLElement | null;
+    if (!target || rafRef.current !== null) return;
+    const x = e.clientX;
+    const y = e.clientY;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${Math.round(x - rect.left)}px`);
+      target.style.setProperty('--my', `${Math.round(y - rect.top)}px`);
+    });
+  };
+
   const progressPct = currentRanking
     ? Math.min(
         100,
@@ -82,57 +99,22 @@ export const PopupView: React.FC<{
   return (
     <div
       data-theme={resolvedTheme}
+      onPointerMove={handlePointerMove}
       style={{
         position: 'relative',
         width: 380,
         background: 'var(--bg-canvas)',
         color: 'var(--text-primary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 16,
+        borderRadius: 22,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: 'var(--shadow-popover)',
+        boxShadow: 'var(--glass-highlight), var(--shadow-popover)',
       }}
     >
-      {/* Ambient Aura Glow Layer inside Glass Popup */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-          opacity: 'var(--aura-opacity, 0)',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            width: 260,
-            height: 260,
-            top: -90,
-            left: -50,
-            borderRadius: '50%',
-            filter: 'blur(64px)',
-            background:
-              'radial-gradient(circle, rgba(255, 30, 77, 0.36) 0%, rgba(167, 139, 250, 0.16) 60%, transparent 80%)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            width: 240,
-            height: 240,
-            bottom: -70,
-            right: -50,
-            borderRadius: '50%',
-            filter: 'blur(68px)',
-            background:
-              'radial-gradient(circle, rgba(62, 166, 255, 0.28) 0%, rgba(124, 58, 237, 0.14) 60%, transparent 80%)',
-          }}
-        />
-      </div>
+      {/* Fluid Silk Waves & Ambient Glow Behind Frosted Glass Panels */}
+      <LiquidBackdrop variant="popup" />
 
       {/* Header */}
       <div
@@ -147,6 +129,7 @@ export const PopupView: React.FC<{
           backdropFilter: 'var(--glass-blur)',
           WebkitBackdropFilter: 'var(--glass-blur)',
           borderBottom: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--glass-highlight)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -160,7 +143,7 @@ export const PopupView: React.FC<{
               alignItems: 'center',
               justifyContent: 'center',
               color: '#ffffff',
-              boxShadow: '0 3px 10px rgba(255, 30, 77, 0.35)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 12px rgba(255, 30, 77, 0.35)',
             }}
           >
             <Play size={11} fill="#ffffff" />
@@ -195,7 +178,7 @@ export const PopupView: React.FC<{
         </div>
       </div>
 
-      {/* Main Stack */}
+      {/* Main Stacked Liquid Glass Card Stack */}
       <div
         style={{
           position: 'relative',
@@ -206,16 +189,16 @@ export const PopupView: React.FC<{
           gap: 10,
         }}
       >
-        {/* Now Playing Hero Glass Card */}
+        {/* Now Playing Liquid Lens Card */}
         {currentRanking ? (
           <div
             className="ytm-panel ytm-animate-enter"
+            data-glass-sheen="true"
             style={{
-              padding: 12,
-              background: 'var(--bg-elevated)',
+              padding: 13,
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 11,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -235,14 +218,12 @@ export const PopupView: React.FC<{
                 {livePreview.status === 'active' ? 'Now Playing on YTM' : 'Last Track Played'}
               </span>
               <span
-                className="tabular"
+                className="tabular ytm-chip"
                 style={{
+                  height: 22,
+                  padding: '0 9px',
                   fontSize: 11,
                   fontWeight: 600,
-                  padding: '2px 8px',
-                  borderRadius: 9999,
-                  background: 'var(--chip-bg)',
-                  color: 'var(--text-primary)',
                 }}
               >
                 {currentRanking.qualifiedPlays} plays
@@ -252,10 +233,12 @@ export const PopupView: React.FC<{
             <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <div
                 style={{
-                  borderRadius: 10,
+                  borderRadius: 12,
+                  padding: 1.5,
+                  background: 'var(--border-strong)',
                   boxShadow:
                     livePreview.status === 'active'
-                      ? '0 8px 22px rgba(255, 30, 77, 0.25)'
+                      ? '0 10px 26px rgba(255, 30, 77, 0.25)'
                       : 'var(--shadow-card)',
                   flexShrink: 0,
                 }}
@@ -270,7 +253,7 @@ export const PopupView: React.FC<{
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div
                   className="truncate"
-                  style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15 }}
+                  style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15.5 }}
                 >
                   {getDisplayTrackTitle(currentRanking.track)}
                 </div>
@@ -283,25 +266,46 @@ export const PopupView: React.FC<{
               </div>
             </div>
 
-            {/* Scrubber */}
+            {/* Liquid Glass Pill Scrubber (liquidGL audio-player knob style) */}
             <div>
-              <div
-                style={{
-                  height: 4,
-                  borderRadius: 9999,
-                  background: 'var(--border-subtle)',
-                  overflow: 'hidden',
-                }}
-              >
+              <div style={{ position: 'relative', height: 14, display: 'flex', alignItems: 'center' }}>
                 <div
                   style={{
-                    height: '100%',
-                    width: `${progressPct}%`,
+                    width: '100%',
+                    height: 5,
                     borderRadius: 9999,
-                    background: settings.trackingPaused
-                      ? 'var(--status-paused)'
-                      : 'linear-gradient(90deg, var(--accent-primary), var(--chart-tertiary))',
-                    transition: 'width 350ms ease',
+                    background: 'var(--chip-bg)',
+                    border: '1px solid var(--border-subtle)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: '100%',
+                      width: `${progressPct}%`,
+                      borderRadius: 9999,
+                      background: settings.trackingPaused
+                        ? 'var(--status-paused)'
+                        : 'linear-gradient(90deg, var(--accent-primary), #fb923c)',
+                      transition: 'width 350ms ease',
+                    }}
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: `${Math.max(4, Math.min(96, progressPct))}%`,
+                    transform: 'translateX(-50%)',
+                    width: 22,
+                    height: 13,
+                    borderRadius: 9999,
+                    background: 'rgba(255, 255, 255, 0.36)',
+                    backdropFilter: 'blur(8px)',
+                    WebkitBackdropFilter: 'blur(8px)',
+                    border: '1px solid rgba(255, 255, 255, 0.85)',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 8px rgba(0, 0, 0, 0.28)',
+                    transition: 'left 350ms ease',
                   }}
                 />
               </div>
@@ -310,7 +314,7 @@ export const PopupView: React.FC<{
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  marginTop: 5,
+                  marginTop: 3,
                   fontSize: 10.5,
                   color: 'var(--text-muted)',
                 }}
@@ -329,12 +333,12 @@ export const PopupView: React.FC<{
           </div>
         )}
 
-        {/* Today Snapshot Micro Tiles */}
+        {/* Today Snapshot Micro Glass Tiles */}
         <div
           className="ytm-animate-enter ytm-stagger-1"
           style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}
         >
-          <div className="ytm-panel" style={{ padding: '9px 10px' }}>
+          <div className="ytm-panel" data-glass-sheen="true" style={{ padding: '9px 11px', borderRadius: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               Today
             </div>
@@ -343,7 +347,7 @@ export const PopupView: React.FC<{
             </div>
           </div>
 
-          <div className="ytm-panel" style={{ padding: '9px 10px' }}>
+          <div className="ytm-panel" data-glass-sheen="true" style={{ padding: '9px 11px', borderRadius: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               Plays
             </div>
@@ -352,7 +356,7 @@ export const PopupView: React.FC<{
             </div>
           </div>
 
-          <div className="ytm-panel" style={{ padding: '9px 10px' }}>
+          <div className="ytm-panel" data-glass-sheen="true" style={{ padding: '9px 11px', borderRadius: 14 }}>
             <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               Streak
             </div>
@@ -364,7 +368,11 @@ export const PopupView: React.FC<{
 
         {/* Mini On Repeat List */}
         {miniTopTracks.length > 0 && (
-          <div className="ytm-panel ytm-animate-enter ytm-stagger-2" style={{ padding: '10px 10px 6px' }}>
+          <div
+            className="ytm-panel ytm-animate-enter ytm-stagger-2"
+            data-glass-sheen="true"
+            style={{ padding: '10px 10px 6px', borderRadius: 18 }}
+          >
             <div
               style={{
                 display: 'flex',
@@ -391,7 +399,7 @@ export const PopupView: React.FC<{
                     alignItems: 'center',
                     gap: 8,
                     padding: '5px 6px',
-                    borderRadius: 8,
+                    borderRadius: 10,
                     border: 'none',
                     background: 'transparent',
                     textAlign: 'left',
@@ -446,6 +454,7 @@ export const PopupView: React.FC<{
           backdropFilter: 'var(--glass-blur)',
           WebkitBackdropFilter: 'var(--glass-blur)',
           borderTop: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--glass-highlight)',
           display: 'flex',
           alignItems: 'center',
           gap: 8,

@@ -192,20 +192,37 @@ export const WrappedPage: React.FC<{
       {/* Full-Screen / Theatre Story Stage */}
       <div
         className="ytm-panel"
+        data-glass-sheen="true"
         style={{
           position: 'relative',
           minHeight: 560,
           padding: '24px 28px 28px',
           overflow: 'hidden',
-          background: data.isDarkTheme
-            ? `radial-gradient(circle at 20% 10%, ${palA}38 0%, transparent 48%), radial-gradient(circle at 82% 85%, ${palB}26 0%, var(--bg-surface) 78%)`
-            : `radial-gradient(circle at 20% 10%, ${palA}1f 0%, transparent 48%), radial-gradient(circle at 85% 85%, ${palB}14 0%, var(--bg-surface) 78%)`,
+          background:
+            data.resolvedTheme === 'glass-dark' || data.resolvedTheme === 'glass-light'
+              ? undefined
+              : data.isDarkTheme
+                ? `radial-gradient(circle at 20% 10%, ${palA}38 0%, transparent 48%), radial-gradient(circle at 82% 85%, ${palB}26 0%, var(--bg-surface) 78%)`
+                : `radial-gradient(circle at 20% 10%, ${palA}1f 0%, transparent 48%), radial-gradient(circle at 85% 85%, ${palB}14 0%, var(--bg-surface) 78%)`,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
           gap: 24,
         }}
       >
+        {/* Subtle Glass Tinting Layer Behind Content (echoes liquidGL Tinted Glass) */}
+        {(data.resolvedTheme === 'glass-dark' || data.resolvedTheme === 'glass-light') && (
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: -1,
+              pointerEvents: 'none',
+              background: `radial-gradient(circle at 18% 12%, ${palA}2b 0%, transparent 52%), radial-gradient(circle at 84% 88%, ${palB}22 0%, transparent 55%)`,
+            }}
+          />
+        )}
         {/* Top Segmented Story Progress Bars */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SLIDE_COUNT}, 1fr)`, gap: 6 }}>
@@ -244,7 +261,7 @@ export const WrappedPage: React.FC<{
         {/* Slide Content (re-keys on slide/period change for kinetic entrance) */}
         <div
           key={`${period}-${slide}`}
-          className="ytm-animate-enter"
+          className="ytm-slide-reveal"
           style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         >
           {slide === 0 && (
@@ -259,7 +276,7 @@ export const WrappedPage: React.FC<{
                   letterSpacing: '-0.03em',
                   lineHeight: 1.02,
                   margin: '14px 0',
-                  background: `linear-gradient(135deg, var(--text-primary) 25%, ${palA} 100%)`,
+                  background: 'linear-gradient(135deg, var(--text-primary) 22%, var(--accent-primary) 100%)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                 }}

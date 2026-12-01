@@ -264,7 +264,7 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
       </div>
 
       {/* Appearance & Glassmorphism Theme Picker */}
-      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <section className="ytm-panel" data-glass-sheen="true" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Palette size={18} color="var(--accent-primary)" />
           <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Appearance &amp; Theme</h2>
@@ -276,7 +276,7 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(202px, 1fr))',
             gap: 10,
           }}
         >
@@ -293,9 +293,12 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
                   alignItems: 'center',
                   gap: 10,
                   padding: '11px 12px',
-                  borderRadius: 12,
+                  borderRadius: 14,
                   border: selected ? '1.5px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
                   background: selected ? 'var(--accent-soft)' : 'var(--bg-elevated)',
+                  backdropFilter: 'var(--glass-blur-sm)',
+                  WebkitBackdropFilter: 'var(--glass-blur-sm)',
+                  boxShadow: 'var(--glass-highlight)',
                   textAlign: 'left',
                   transition: 'border-color var(--ease-ytm), transform var(--ease-ytm), background-color var(--ease-ytm)',
                 }}
@@ -324,7 +327,7 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
       </section>
 
       {/* In-Player Badge Toggle & Setup Menu (inside Settings) */}
-      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <section className="ytm-panel" data-glass-sheen="true" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
           style={{
             display: 'flex',
@@ -371,14 +374,12 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
 
         {/* Badge Setup Options */}
         <div
+          className="ytm-glass-well"
           style={{
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
             padding: 14,
-            borderRadius: 12,
-            background: 'var(--bg-elevated)',
-            border: '1px solid var(--border-subtle)',
             opacity: settings.badgeEnabled ? 1 : 0.52,
             pointerEvents: settings.badgeEnabled ? 'auto' : 'none',
             transition: 'opacity var(--ease-ytm)',

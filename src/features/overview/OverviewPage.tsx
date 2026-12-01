@@ -144,6 +144,7 @@ export const OverviewPage: React.FC<{
       >
         <div
           className="ytm-panel ytm-animate-enter"
+          data-glass-sheen="true"
           style={{
             padding: 24,
             display: 'flex',
@@ -190,14 +191,12 @@ export const OverviewPage: React.FC<{
           </div>
 
           <div
+            className="ytm-glass-well"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
               gap: 10,
               padding: '12px 14px',
-              borderRadius: 10,
-              background: 'var(--bg-elevated)',
-              border: '1px solid var(--border-subtle)',
             }}
           >
             <div>
@@ -241,7 +240,7 @@ export const OverviewPage: React.FC<{
         </div>
 
         {/* #1 Artist / #1 Track / #1 Album Spotlight Stack */}
-        <div className="ytm-panel ytm-animate-enter ytm-stagger-1" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="ytm-panel ytm-animate-enter ytm-stagger-1" data-glass-sheen="true" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="ytm-section-eyebrow" style={{ marginBottom: 2 }}>Top Highlights</div>
 
           {topArtist && (
