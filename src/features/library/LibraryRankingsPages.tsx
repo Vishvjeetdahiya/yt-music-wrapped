@@ -190,8 +190,8 @@ export const TopArtistsPage: React.FC<{
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
-          <div className="ytm-section-eyebrow">Library Rankings</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Top Artists</h1>
+          <div className="ytm-section-eyebrow">Artist Rotation</div>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Top Artists</h2>
         </div>
         <span className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
           {filtered.length} artists
@@ -302,7 +302,7 @@ export const TopAlbumsPage: React.FC<{
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Library Rankings</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Top Albums</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Top Albums</h2>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button
@@ -410,7 +410,7 @@ export const ListeningHistoryPage: React.FC<{
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Audit Log</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Listening Activity</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Listening Activity</h2>
         </div>
         <span className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
           {rows.length} captures

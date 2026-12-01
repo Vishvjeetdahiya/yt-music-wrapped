@@ -106,7 +106,7 @@ export const PopupView: React.FC<{
         background: 'var(--bg-canvas)',
         color: 'var(--text-primary)',
         border: '1px solid var(--border-subtle)',
-        borderRadius: 22,
+        borderRadius: 24,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -116,7 +116,7 @@ export const PopupView: React.FC<{
       {/* Fluid Silk Waves & Ambient Glow Behind Frosted Glass Panels */}
       <LiquidBackdrop variant="popup" />
 
-      {/* Header */}
+      {/* Seamless Floating Top Strip */}
       <div
         style={{
           position: 'relative',
@@ -124,31 +124,34 @@ export const PopupView: React.FC<{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '12px 14px',
-          background: 'var(--bg-header)',
-          backdropFilter: 'var(--glass-blur)',
-          WebkitBackdropFilter: 'var(--glass-blur)',
-          borderBottom: '1px solid var(--border-subtle)',
-          boxShadow: 'var(--glass-highlight)',
+          padding: '13px 15px 4px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span
+            aria-hidden="true"
             style={{
               width: 24,
               height: 24,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--accent-primary), #ff5c7c)',
+              background: 'conic-gradient(from 40deg, #ff2e6e, #8b5cf6, #38bdf8, #fb923c, #ff2e6e)',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#ffffff',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 12px rgba(255, 30, 77, 0.35)',
+              boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.7), 0 3px 10px rgba(139, 92, 246, 0.35)',
             }}
           >
-            <Play size={11} fill="#ffffff" />
+            <span
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: 'var(--bg-canvas)',
+                border: '1.5px solid rgba(255,255,255,0.85)',
+              }}
+            />
           </span>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 14 }}>
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 14, letterSpacing: '-0.02em' }}>
             YT Music Wrapped
           </span>
         </div>
@@ -158,22 +161,22 @@ export const PopupView: React.FC<{
           <button
             type="button"
             className="ytm-icon-btn"
-            style={{ width: 28, height: 28 }}
+            style={{ width: 28, height: 28, background: 'var(--chip-bg)', border: '1px solid var(--border-subtle)' }}
             aria-label={settings.trackingPaused ? 'Resume tracking' : 'Pause tracking'}
             title={settings.trackingPaused ? 'Resume tracking' : 'Pause tracking'}
             onClick={toggleTrackingPaused}
           >
-            {settings.trackingPaused ? <Play size={14} /> : <Pause size={14} />}
+            {settings.trackingPaused ? <Play size={13} /> : <Pause size={13} />}
           </button>
           <button
             type="button"
             className="ytm-icon-btn"
-            style={{ width: 28, height: 28 }}
+            style={{ width: 28, height: 28, background: 'var(--chip-bg)', border: '1px solid var(--border-subtle)' }}
             aria-label="Toggle theme"
             title="Switch light / dark glass"
             onClick={togglePopupTheme}
           >
-            {isDarkTheme ? <Sun size={14} /> : <Moon size={14} />}
+            {isDarkTheme ? <Sun size={13} /> : <Moon size={13} />}
           </button>
         </div>
       </div>
@@ -444,17 +447,12 @@ export const PopupView: React.FC<{
         )}
       </div>
 
-      {/* Footer Actions */}
+      {/* Floating Action Capsule */}
       <div
         style={{
           position: 'relative',
           zIndex: 1,
-          padding: '10px 14px 12px',
-          background: 'var(--bg-header)',
-          backdropFilter: 'var(--glass-blur)',
-          WebkitBackdropFilter: 'var(--glass-blur)',
-          borderTop: '1px solid var(--border-subtle)',
-          boxShadow: 'var(--glass-highlight)',
+          padding: '2px 14px 14px',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -463,7 +461,7 @@ export const PopupView: React.FC<{
         <button
           type="button"
           className="ytm-pill-btn ytm-pill-btn--accent"
-          style={{ flex: 1, height: 36 }}
+          style={{ flex: 1, height: 38 }}
           onClick={() => launchDashboard('#/wrapped')}
         >
           <Sparkles size={14} />
@@ -474,7 +472,7 @@ export const PopupView: React.FC<{
         <button
           type="button"
           className="ytm-pill-btn ytm-pill-btn--secondary"
-          style={{ height: 36, padding: '0 12px' }}
+          style={{ height: 38, padding: '0 13px' }}
           title="Open Overview Stats"
           onClick={() => launchDashboard('#/overview')}
         >
@@ -485,6 +483,13 @@ export const PopupView: React.FC<{
         <button
           type="button"
           className="ytm-icon-btn"
+          style={{
+            width: 38,
+            height: 38,
+            background: 'var(--chip-bg)',
+            border: '1px solid var(--border-subtle)',
+            backdropFilter: 'var(--glass-blur-sm)',
+          }}
           aria-label="Open settings"
           title="Settings"
           onClick={() => launchDashboard('#/settings')}

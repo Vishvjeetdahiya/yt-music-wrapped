@@ -85,13 +85,13 @@ describe('YT Music Wrapped Frontend & Selectors', () => {
     expect(screen.queryByRole('button', { name: /Listening Calendar/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Skips & Obsession/i })).not.toBeInTheDocument();
 
-    // Switch Themes in Dashboard top bar menu (Glass Dark -> Glass Light -> Midnight YTM)
+    // Switch Themes in Dashboard top bar menu (Liquid Glass Dark -> Liquid Glass Light -> Obsidian Night)
     fireEvent.click(screen.getByRole('button', { name: /Choose appearance theme/i }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /Glass Light/i }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Liquid Glass Light/i }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('glass-light');
 
     fireEvent.click(screen.getByRole('button', { name: /Choose appearance theme/i }));
-    fireEvent.click(screen.getByRole('menuitemradio', { name: /Midnight YTM/i }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Obsidian Night/i }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
     // Navigate to Overview

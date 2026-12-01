@@ -526,128 +526,141 @@ export const SettingsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
         </div>
       </section>
 
-      {/* Tracking Rules */}
-      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Listening Qualification &amp; Privacy</h2>
+      {/* Qualification Rules + Embedded Popup Preview Bento */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+          gap: 18,
+          alignItems: 'start',
+        }}
+      >
+        {/* Tracking Rules */}
+        <section className="ytm-panel" data-glass-sheen="true" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 18 }}>Listening Qualification &amp; Privacy</h2>
 
-        {[
-          {
-            key: 'autoPauseIncognito' as const,
-            title: 'Auto-pause in Incognito / Private windows',
-            desc: 'Never capture or write listening events from private browsing tabs.',
-          },
-          {
-            key: 'includePartialTimeInTotals' as const,
-            title: 'Include partial listens (3s–29s) in total listening time',
-            desc: 'Unqualified listens never increment play counts, but still count toward listen duration.',
-          },
-          {
-            key: 'stripTopicAndNoise' as const,
-            title: 'Clean upload tags (- Topic, Official Audio, Lyrics)',
-            desc: 'Preserves Live, Acoustic, Remix, and featured artist tags alongside immutable raw metadata.',
-          },
-          {
-            key: 'excludeIgnoredFromAnalytics' as const,
-            title: 'Exclude ignored tracks & artists from analytics',
-            desc: 'Keep sleep sounds or ambient loops hidden from Wrapped, clocks, and rankings.',
-          },
-        ].map((item) => (
-          <label
-            key={item.key}
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 16,
-              padding: '6px 0',
-              cursor: 'pointer',
-            }}
-          >
-            <div>
-              <div style={{ fontWeight: 500 }}>{item.title}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{item.desc}</div>
+          {[
+            {
+              key: 'autoPauseIncognito' as const,
+              title: 'Auto-pause in Incognito / Private windows',
+              desc: 'Never capture or write listening events from private browsing tabs.',
+            },
+            {
+              key: 'includePartialTimeInTotals' as const,
+              title: 'Include partial listens (3s–29s) in total time',
+              desc: 'Unqualified skips never increment play counts, only listening duration.',
+            },
+            {
+              key: 'stripTopicAndNoise' as const,
+              title: 'Clean upload tags (- Topic, Official Audio)',
+              desc: 'Preserves Live, Acoustic, Remix, and featured artist tags cleanly.',
+            },
+            {
+              key: 'excludeIgnoredFromAnalytics' as const,
+              title: 'Exclude ignored tracks & artists from stats',
+              desc: 'Keep ambient loops hidden from Wrapped, clocks, and rankings.',
+            },
+          ].map((item) => (
+            <div
+              key={item.key}
+              className="ytm-glass-well"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 16,
+                padding: '10px 12px',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 500, fontSize: 13.5 }}>{item.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{item.desc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings[item.key]}
+                aria-label={item.title}
+                className={`ytm-switch ${settings[item.key] ? 'ytm-switch--on' : ''}`}
+                onClick={() => updateSettings({ [item.key]: !settings[item.key] })}
+              >
+                <span className="ytm-switch__thumb" />
+              </button>
             </div>
-            <input
-              type="checkbox"
-              checked={settings[item.key]}
-              onChange={(e) => updateSettings({ [item.key]: e.target.checked })}
-              style={{ width: 18, height: 18, accentColor: 'var(--accent-primary)' }}
-            />
-          </label>
-        ))}
+          ))}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, paddingTop: 6 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span>Min Seconds to Qualify (default 30s)</span>
-            <input
-              type="number"
-              min={5}
-              max={180}
-              value={settings.minSecondsThreshold}
-              onChange={(e) => updateSettings({ minSecondsThreshold: Number(e.target.value) || 30 })}
-              className="ytm-search-input"
-              style={{ paddingLeft: 12, height: 36 }}
-            />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span>Min Track % to Qualify (default 50%)</span>
-            <input
-              type="number"
-              min={10}
-              max={90}
-              value={settings.minPercentThreshold}
-              onChange={(e) => updateSettings({ minPercentThreshold: Number(e.target.value) || 50 })}
-              className="ytm-search-input"
-              style={{ paddingLeft: 12, height: 36 }}
-            />
-          </label>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
-            <span>Session Gap Threshold (minutes)</span>
-            <input
-              type="number"
-              min={5}
-              max={60}
-              value={settings.sessionGapMinutes}
-              onChange={(e) => updateSettings({ sessionGapMinutes: Number(e.target.value) || 15 })}
-              className="ytm-search-input"
-              style={{ paddingLeft: 12, height: 36 }}
-            />
-          </label>
-        </div>
-      </section>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, paddingTop: 4 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <span>Min Seconds (default 30s)</span>
+              <input
+                type="number"
+                min={5}
+                max={180}
+                value={settings.minSecondsThreshold}
+                onChange={(e) => updateSettings({ minSecondsThreshold: Number(e.target.value) || 30 })}
+                className="ytm-search-input"
+                style={{ paddingLeft: 12, height: 36 }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <span>Min Track % (default 50%)</span>
+              <input
+                type="number"
+                min={10}
+                max={90}
+                value={settings.minPercentThreshold}
+                onChange={(e) => updateSettings({ minPercentThreshold: Number(e.target.value) || 50 })}
+                className="ytm-search-input"
+                style={{ paddingLeft: 12, height: 36 }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <span>Session Gap (minutes)</span>
+              <input
+                type="number"
+                min={5}
+                max={60}
+                value={settings.sessionGapMinutes}
+                onChange={(e) => updateSettings({ sessionGapMinutes: Number(e.target.value) || 15 })}
+                className="ytm-search-input"
+                style={{ paddingLeft: 12, height: 36 }}
+              />
+            </label>
+          </div>
 
-      {/* Toolbar Popup Preview */}
-      <section className="ytm-panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div>
-          <div className="ytm-section-eyebrow">Extension Popup</div>
-          <h2 style={{ margin: '2px 0 4px', fontFamily: 'var(--font-display)', fontSize: 18 }}>
-            Browser Toolbar Popup Preview
-          </h2>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
-            Interactive preview of what appears when you click the YT Music Wrapped toolbar icon.
-          </p>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-start', paddingTop: 4 }}>
-          <PopupView
-            onOpenDashboard={(hash) => {
-              if (hash?.includes('overview')) onNavigate({ page: 'overview' });
-              else if (hash?.includes('track/')) {
-                const tid = decodeURIComponent(hash.split('track/')[1] ?? '');
-                if (tid) onNavigate({ page: 'track-detail', id: tid });
-              } else onNavigate({ page: 'wrapped' });
-            }}
-          />
-        </div>
-      </section>
+          <div className="ytm-glass-well" style={{ padding: '12px 14px' }}>
+            <div className="ytm-section-eyebrow" style={{ marginBottom: 4 }}>Privacy Architecture</div>
+            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              Zero user accounts, zero cloud servers, zero telemetry — minimal permissions scoped strictly to{' '}
+              <code style={{ fontFamily: 'var(--font-mono)' }}>https://music.youtube.com/*</code>.
+            </p>
+          </div>
+        </section>
 
-      {/* Privacy Commitment */}
-      <section className="ytm-panel" style={{ padding: 20 }}>
-        <div className="ytm-section-eyebrow">Privacy Architecture</div>
-        <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          YT Music Wrapped uses zero user accounts, zero cloud databases, zero analytics beacons, and requests only minimal extension permissions scoped to{' '}
-          <code style={{ fontFamily: 'var(--font-mono)' }}>https://music.youtube.com/*</code>.
-        </p>
-      </section>
+        {/* Toolbar Popup Preview */}
+        <section className="ytm-panel" data-glass-sheen="true" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+          <div style={{ width: '100%' }}>
+            <div className="ytm-section-eyebrow">Extension Popup</div>
+            <h2 style={{ margin: '2px 0 4px', fontFamily: 'var(--font-display)', fontSize: 18 }}>
+              Browser Toolbar Popup Preview
+            </h2>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+              Interactive preview of the toolbar popup.
+            </p>
+          </div>
+          <div style={{ paddingTop: 4, maxWidth: '100%', overflowX: 'auto' }}>
+            <PopupView
+              onOpenDashboard={(hash) => {
+                if (hash?.includes('overview')) onNavigate({ page: 'overview' });
+                else if (hash?.includes('track/')) {
+                  const tid = decodeURIComponent(hash.split('track/')[1] ?? '');
+                  if (tid) onNavigate({ page: 'track-detail', id: tid });
+                } else onNavigate({ page: 'wrapped' });
+              }}
+            />
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

@@ -2,7 +2,7 @@
 
 > **Project Status:** Phase 2 — UI/UX & Frontend Preview (Mock Data)
 >
-> The visual extension interfaces (Glassmorphic Browser Popup, Full-Tab Dashboard defaulting to Spotify Wrapped-style Stories, `Glass Dark` / `Glass Light` / `Midnight YTM` / `Clean Light` themes with top-bar Theme Switcher, In-Player Badge setup & toggle in Settings, and Canvas 2D PNG Export) have been implemented using realistic mock listening data. The live playback tracking engine, multi-tab coordinator, background service worker, and IndexedDB persistence layer will be implemented in the next phase.
+> The original music-first UI interfaces (Liquid Glass Browser Popup, Floating Capsule Dashboard defaulting to Wrapped Stories with album-sleeve collage & spinning vinyl reveal, `Liquid Glass Dark` / `Liquid Glass Light` / `Obsidian Night` / `Studio Paper` themes, In-Player Badge setup & toggle in Settings, and Canvas 2D PNG Export) have been implemented using realistic mock listening data. The live playback tracking engine, multi-tab coordinator, background service worker, and IndexedDB persistence layer will be implemented in the next phase.
 
 **YT Music Wrapped** is a planned open-source, privacy-first browser extension that brings a Spotify Wrapped-style listening analytics experience directly to **YouTube Music** (`https://music.youtube.com/*`).
 
@@ -24,7 +24,7 @@
   - Default **Wrapped Stories** experience across Today, This Week, This Month, This Year, and All-Time, plus Overview summaries.
   - **Top Music**: Top songs, artists, albums, and listening history with search, filtering, metadata editing, and duplicate merging.
   - **Listening Vibe**: Trends, 24-hour listening clock, Discovery vs. Comfort Ratio, Listening Sessions, and Artist Evolution waves.
-  - **Themes**: Switchable `Glass Dark`, `Glass Light`, `Midnight YTM`, `Clean Light`, and OS-follow modes.
+  - **Themes**: Switchable `Liquid Glass Dark`, `Liquid Glass Light`, `Obsidian Night`, `Studio Paper`, and OS-follow modes.
 - **Shareable Export Cards:** Client-side high-resolution PNG generation for Wrapped summary cards and Receipt-style listening cards.
 - **Data Ownership:** Versioned JSON backup export and idempotent restore/import with duplicate protection, plus granular ignore lists and metadata cleanup controls.
 

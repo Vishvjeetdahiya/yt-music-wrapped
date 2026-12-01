@@ -79,7 +79,7 @@ export const TrendsPage: React.FC = () => {
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Time Series</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Listening Trends</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Listening Trends</h2>
         </div>
         <div className="tabular" style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
           {formatDurationCompact(totalMs)} • {totalPlays} plays in view
@@ -174,7 +174,7 @@ export const TimeOfDayPage: React.FC<{
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Circadian Rhythm (Local Timezone)</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>24-Hour Listening Clock</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>24-Hour Listening Clock</h2>
         </div>
         <button
           type="button"
@@ -288,7 +288,7 @@ export const SessionsPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }>
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Gap Threshold: {data.settings.sessionGapMinutes} Minutes</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Listening Sessions</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Listening Sessions</h2>
         </div>
       </div>
 
@@ -426,7 +426,7 @@ export const DiscoveryPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Window: {data.settings.discoveryWindowDays} Days from First Listen</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>Discovery vs. Comfort Ratio</h1>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>Discovery vs. Comfort Ratio</h2>
         </div>
         <ChipBar
           options={[
@@ -498,9 +498,9 @@ export const EvolutionPage: React.FC<{ onNavigate: (r: DashboardRoute) => void }
       <div className="ytm-section-header" style={{ marginBottom: 0 }}>
         <div>
           <div className="ytm-section-eyebrow">Monthly Taste Shifts</div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 28 }}>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 20 }}>
             Artist Evolution &amp; Rabbit Holes
-          </h1>
+          </h2>
         </div>
       </div>
 
