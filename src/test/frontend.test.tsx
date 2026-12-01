@@ -1,8 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DashboardApp } from '../entrypoints/dashboard/App';
-import { DataProvider } from '../data/dataProvider';
-import { PopupView } from '../features/popup/PopupView';
 import {
   computeArtistEvolution,
   computeDiscoveryMetrics,
@@ -11,6 +8,7 @@ import {
   computeTrackRankings,
   getVisibleEvents,
 } from '../data/analyticsSelectors';
+import { DataProvider } from '../data/dataProvider';
 import {
   DEFAULT_USER_SETTINGS,
   INITIAL_ALBUMS,
@@ -18,6 +16,8 @@ import {
   INITIAL_EVENTS,
   INITIAL_TRACKS,
 } from '../data/mockListeningData';
+import { DashboardApp } from '../entrypoints/dashboard/App';
+import { PopupView } from '../features/popup/PopupView';
 
 describe('YT Music Wrapped Frontend & Selectors', () => {
   it('computes non-empty track rankings, sessions, discovery, clock, and evolution from mock data', () => {
@@ -31,12 +31,9 @@ describe('YT Music Wrapped Frontend & Selectors', () => {
     const visible = getVisibleEvents(snapshot, 'all');
     expect(visible.length).toBeGreaterThan(100);
 
-    const tracks = computeTrackRankings(snapshot, visible, 'all');
+    const tracks = computeTrackRankings(snapshot, visible);
     expect(tracks.length).toBeGreaterThan(15);
     expect(tracks[0]?.qualifiedPlays).toBeGreaterThan(0);
-
-    const midnight = tracks.find((t) => t.track.trackId === 'trk_midnight_city');
-    expect(midnight?.obsessionBreakdown.maxConsecutiveStreak).toBeGreaterThanOrEqual(5);
 
     const sessions = computeSessions(visible, 15);
     expect(sessions.length).toBeGreaterThan(10);
@@ -51,40 +48,69 @@ describe('YT Music Wrapped Frontend & Selectors', () => {
     expect(evo.months.length).toBeGreaterThan(3);
   });
 
-  it('renders Extension Popup and toggles pause state', () => {
+  it('renders redesigned Glass Extension Popup, toggles pause state and glass theme', () => {
     render(
       <DataProvider>
         <PopupView />
       </DataProvider>,
     );
     expect(screen.getByText('YT Music Wrapped')).toBeInTheDocument();
-    expect(screen.getByText(/Today's Listening/i)).toBeInTheDocument();
+    expect(screen.getByText(/Now Playing on YTM/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Open Your Wrapped/i })).toBeInTheDocument();
     expect(screen.getByText('Live')).toBeInTheDocument();
 
     const pauseBtn = screen.getByRole('button', { name: /Pause tracking/i });
     fireEvent.click(pauseBtn);
     expect(screen.getByText('Tracking Paused')).toBeInTheDocument();
+
+    const themeBtn = screen.getByRole('button', { name: /Toggle theme/i });
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('glass-light');
   });
 
-  it('renders Dashboard Overview, switches Dark/Light theme, navigates screens, and merges duplicates with Undo', () => {
-    window.location.hash = '#/overview';
+  it('defaults Dashboard to Wrapped Stories, removes Calendar/Obsession, switches Glassmorphism themes, and toggles Badge in Settings', () => {
+    window.location.hash = '';
     render(<DashboardApp />);
 
-    expect(screen.getByText(/Listening Summary/i)).toBeInTheDocument();
-
-    // Switch to Light theme
-    const themeBtn = screen.getByRole('button', { name: /Switch to light theme/i });
-    fireEvent.click(themeBtn);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-
-    // Navigate to Wrapped Stories and advance slides
-    fireEvent.click(screen.getByRole('button', { name: /Wrapped Stories/i }));
+    // Default page is Wrapped Stories
     expect(screen.getByText(/Slide 1 \/ 7/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
-    expect(screen.getByText(/Your #1 Track/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your Soundtrack in Numbers/i)).toBeInTheDocument();
 
-    // Navigate to Metadata & Merges -> Duplicate Merging -> Merge + Undo
-    fireEvent.click(screen.getByRole('button', { name: /Metadata & Merges/i }));
+    // Advance slide to #1 Song without Obsession tags
+    fireEvent.click(screen.getByRole('button', { name: /Unwrap Your Top Track/i }));
+    expect(screen.getByText(/Your #1 Song on Repeat/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Obsession/i)).not.toBeInTheDocument();
+
+    // Removed nav items are absent
+    expect(screen.queryByRole('button', { name: /Listening Calendar/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Skips & Obsession/i })).not.toBeInTheDocument();
+
+    // Switch Themes in Dashboard top bar menu (Glass Dark -> Glass Light -> Midnight YTM)
+    fireEvent.click(screen.getByRole('button', { name: /Choose appearance theme/i }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Glass Light/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('glass-light');
+
+    fireEvent.click(screen.getByRole('button', { name: /Choose appearance theme/i }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Midnight YTM/i }));
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    // Navigate to Overview
+    fireEvent.click(screen.getByRole('button', { name: /^Overview$/i }));
+    expect(screen.getByText(/Listening Summary/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Obsession Alert/i)).not.toBeInTheDocument();
+
+    // Navigate to Top Music -> Artists tab
+    fireEvent.click(screen.getByRole('button', { name: /Top Music/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Artists$/i }));
+    expect(screen.getByRole('heading', { name: /Top Artists/i })).toBeInTheDocument();
+
+    // Navigate to Listening Vibe -> When You Listen
+    fireEvent.click(screen.getByRole('button', { name: /Listening Vibe/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /When You Listen/i }));
+    expect(screen.getByRole('heading', { name: /24-Hour Listening Clock/i })).toBeInTheDocument();
+
+    // Navigate to Cleanup & Backup -> Merge + Undo & Backup tab
+    fireEvent.click(screen.getByRole('button', { name: /Cleanup & Backup/i }));
     fireEvent.click(screen.getByRole('tab', { name: /Duplicate Merging/i }));
     const mergeButtons = screen.getAllByRole('button', { name: /Merge Tracks/i });
     expect(mergeButtons[0]).toBeDefined();
@@ -92,24 +118,29 @@ describe('YT Music Wrapped Frontend & Selectors', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Merged/i);
 
     const undoBtns = screen.getAllByRole('button', { name: /^Undo$/i });
-    expect(undoBtns[0]).toBeDefined();
     fireEvent.click(undoBtns[0]!);
     expect(screen.getByRole('status')).toHaveTextContent(/Reverted change/i);
 
-    // Navigate to Top Artists -> Artist Detail
-    fireEvent.click(screen.getByRole('button', { name: /Top Artists/i }));
-    expect(screen.getByRole('heading', { name: /Top Artists/i })).toBeInTheDocument();
-
-    // Navigate to Ignore List tab and restore an ignored track
-    fireEvent.click(screen.getByRole('button', { name: /Metadata & Merges/i }));
     fireEvent.click(screen.getByRole('tab', { name: /Ignore List/i }));
     const restoreBtns = screen.getAllByRole('button', { name: /Restore/i });
-    expect(restoreBtns.length).toBeGreaterThan(0);
     fireEvent.click(restoreBtns[0]!);
     expect(screen.getByRole('status')).toHaveTextContent(/Restored|unhidden/i);
 
-    // Navigate to Settings & Previews
-    fireEvent.click(screen.getByRole('button', { name: /Settings & Previews/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Backup & Restore/i }));
+    expect(screen.getByRole('heading', { name: /Export JSON Backup/i })).toBeInTheDocument();
+
+    // Navigate to Settings -> Toggle In-Player Badge ON/OFF & verify Setup Menu
+    fireEvent.click(screen.getByRole('button', { name: /Settings/i }));
     expect(screen.getByRole('heading', { name: /Settings/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /YouTube Music In-Player Badge/i })).toBeInTheDocument();
+
+    const badgeSwitch = screen.getByRole('switch', { name: /Enable In-Player Badge/i });
+    expect(badgeSwitch).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(badgeSwitch);
+    expect(badgeSwitch).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText(/Badge hidden/i)).toBeInTheDocument();
+
+    fireEvent.click(badgeSwitch);
+    expect(badgeSwitch).toHaveAttribute('aria-checked', 'true');
   });
 });
